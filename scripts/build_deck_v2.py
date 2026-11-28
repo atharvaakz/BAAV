@@ -31,7 +31,7 @@ s = prs.slides.add_slide(BLANK); s.background.fill.solid(); s.background.fill.fo
 rule(s, 0.6, 2.0, 0.9, ACC, 0.06)
 tb(s, 0.6, 2.25, 12, 1.1, "Paying for the Future", 50, INK, HEAD, True)
 tb(s, 0.6, 3.35, 11.5, 0.9, "What Indian real-estate equities are really priced on — DLF, Godrej Properties, Phoenix Mills", 20, ACC)
-tb(s, 0.6, 5.5, 8, 0.9, ["ECON F355 · Business Analysis & Valuation · Prof. Mohit Kumar", "Group 27 · Saatvik Nagpal · Atharvaa Khanzode"], 13, MUTE)
+tb(s, 0.6, 5.5, 8, 0.9, ["ECON F355 · Business Analysis & Valuation · Prof. Mohit Kumar", "Group 27 · Saatvik Nagpal · Atharavaa Khanzode"], 13, MUTE)
 for i, k in enumerate(["DLF", "GPL", "PML"]):
     r = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(10.3 + i * 0.85), Inches(5.5), Inches(0.7), Inches(0.7))
     r.fill.solid(); r.fill.fore_color.rgb = rgb(COL[k]); r.line.fill.background(); r.shadow.inherit = False

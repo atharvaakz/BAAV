@@ -50,7 +50,7 @@ def table(headers, rows, widths):
 p = doc.add_paragraph(); r = p.add_run("ECON F355 / Business Analysis & Valuation  ·  Group 27"); r.font.name = "Courier New"; r.font.size = Pt(8.5)
 doc.add_heading("Acknowledgement of AI use", 1)
 para("Project: Paying for the Future — valuation of DLF, Godrej Properties and Phoenix Mills. "
-     "Group 27: Saatvik Nagpal, Atharvaa Khanzode. Submitted to Prof. Mohit Kumar, BITS Pilani, K K Birla Goa Campus.", size=9.5, color=MUTE)
+     "Group 27: Saatvik Nagpal, Atharavaa Khanzode. Submitted to Prof. Mohit Kumar, BITS Pilani, K K Birla Goa Campus.", size=9.5, color=MUTE)
 
 doc.add_heading("Summary", 2)
 para("We used a generative AI assistant, Claude (Anthropic), throughout this project, as the course permits. It was used through Claude Code, "
@@ -98,6 +98,6 @@ for t in ["Every number in the report and presentation is generated from the Exc
 
 doc.add_heading("Declaration", 2)
 para("We confirm that this statement accurately describes how AI was used in this project and that we take responsibility for the submitted work.")
-for nm in ["Saatvik Nagpal", "Atharvaa Khanzode"]:
+for nm in ["Saatvik Nagpal", "Atharavaa Khanzode"]:
     para(f"{nm}          Signature: ____________________          Date: ____________")
 doc.save(OUT); print("saved", OUT)

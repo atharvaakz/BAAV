@@ -148,7 +148,7 @@ tb(s, GRID_X, 2.6, 12, 1.4, "Paying for", 64, INK, HEAD)
 tb(s, GRID_X, 3.65, 12, 1.4, "the Future", 64, INK, HEAD)
 tb(s, GRID_X, 4.95, 8.5, 0.8, "What the market is pricing into DLF, Godrej Properties and Phoenix Mills", 20, INK, SERIF)
 bar(s, GRID_X, 6.25, GRID_W, 0.008, INK)
-tb(s, GRID_X, 6.38, 6, 0.6, ["Saatvik Nagpal  ·  Atharvaa Khanzode", "Prof. Mohit Kumar  ·  BITS Pilani, K K Birla Goa Campus"], 11, INK, BODY)
+tb(s, GRID_X, 6.38, 6, 0.6, ["Saatvik Nagpal  ·  Atharavaa Khanzode", "Prof. Mohit Kumar  ·  BITS Pilani, K K Birla Goa Campus"], 11, INK, BODY)
 for i, (k, nm) in enumerate([("DLF", "DLF"), ("GPL", "Godrej"), ("PML", "Phoenix")]):
     x = 9.3 + i * 1.15
     bar(s, x, 6.42, 0.18, 0.18, COL[k]); tb(s, x + 0.25, 6.38, 0.9, 0.3, nm, 10, INK, BODY)

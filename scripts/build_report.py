@@ -129,7 +129,7 @@ p = doc.add_paragraph(); r = p.add_run("Business analysis and valuation of DLF, 
 doc.add_paragraph()
 para("ECON F355 — Business Analysis & Valuation · End-semester project report", size=11)
 para("Submitted to Prof. Mohit Kumar · BITS Pilani, K K Birla Goa Campus", size=11)
-para("Group 27: Saatvik Nagpal · Atharvaa Khanzode", size=11)
+para("Group 27: Saatvik Nagpal · Atharavaa Khanzode", size=11)
 para(f"Pricing date: {I['Valuation date']} · Financial data FY23–FY26 (years ending 31 March) · ₹ crore unless stated", size=9, italic=True)
 doc.add_page_break()
 

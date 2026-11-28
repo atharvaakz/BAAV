@@ -41,7 +41,7 @@ cover(title="Paying for the Future",
             ["DCF value, base / industry beta (₹)", f"{vA['DLF']:,.0f} / {vB['DLF']:,.0f}", f"{vA['GPL']:,.0f} / {vB['GPL']:,.0f}", f"{vA['PML']:,.0f} / {vB['PML']:,.0f}"],
             ["Perpetual growth the price implies", pc(imp['DLF']['terminal_g']), pc(imp['GPL']['terminal_g']), pc(imp['PML']['terminal_g'])],
             ["Versus peers (P/E, P/B)", "Above median, inside IQR", "Slightly below the median", "Top of the range"]],
-      authors="Group 27 · Saatvik Nagpal · Atharvaa Khanzode",
+      authors="Group 27 · Saatvik Nagpal · Atharavaa Khanzode",
       submitted="Submitted to Prof. Mohit Kumar · BITS Pilani, K K Birla Goa Campus",
       note=f"Pricing date {I['Valuation date']}. Financial statements FY23–FY26 and Q1–Q2 FY27; market data from 2007. ₹ crore unless stated. "
            f"All figures trace to the accompanying Excel model ({NSHEETS} sheets, live formulas).")

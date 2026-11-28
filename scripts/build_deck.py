@@ -114,7 +114,7 @@ s = prs.slides.add_slide(BLANK); s.background.fill.solid(); s.background.fill.fo
 rule(s, 0.6, 2.2, 0.9, ACC, 0.06)
 tb(s, 0.6, 2.45, 11, 1.1, "Paying for the Future", 48, INK, HEAD, True)
 tb(s, 0.6, 3.5, 11, 0.6, "Business analysis and valuation of DLF, Godrej Properties and Phoenix Mills", 20, ACC, BODY)
-tb(s, 0.6, 5.4, 8, 1.0, ["ECON F355 · Business Analysis & Valuation · Prof. Mohit Kumar", "Group 27 · Saatvik Nagpal · Atharvaa Khanzode"], 13, MUTE)
+tb(s, 0.6, 5.4, 8, 1.0, ["ECON F355 · Business Analysis & Valuation · Prof. Mohit Kumar", "Group 27 · Saatvik Nagpal · Atharavaa Khanzode"], 13, MUTE)
 for i, (k, c) in enumerate([("DLF", ACC), ("GPL", OCH), ("PML", RUST)]):
     r = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(10.3 + i * 0.85), Inches(5.45), Inches(0.7), Inches(0.7))
     r.fill.solid(); r.fill.fore_color.rgb = rgb(c); r.line.fill.background(); r.shadow.inherit = False
