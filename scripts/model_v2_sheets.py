@@ -1349,7 +1349,7 @@ STOPS = [
     ("5", "WACC", "What return do investors need?", "Beta (base case and industry version), cost of equity, cost of debt from a synthetic rating, weights.", "WACC lens A / lens B"),
     ("6", "DCF_DLF / DCF_GPL / DCF_PML", "What is each company worth?", "Ten-year projection, terminal value, bridge to equity value per share; reverse DCF on the right.", "Value per share; implied g"),
     ("7", "RelVal and NAV_SOTP", "Do other methods agree?", "Peer multiples (median, IQR) and the brokers' NAV method rebuilt from disclosures.", "Peer-implied value; NAV/share"),
-    ("8", "Summary", "So what is the answer?", "Every method against the price, with the ranking.", "Football field; ranking"),
+    ("8", "Summary and Final_Evaluation", "So what is the answer?", "Every method against the price; then the weighted fair value (50% DCF, 25% peer P/E, 25% brokers' method) and rating. Dashboard shows it on one page.", "Fair value; Reduce / Hold / Sell"),
 ]
 for i, row in enumerate(STOPS):
     for j, v in enumerate(row):
@@ -1358,10 +1358,10 @@ put(sh, 14, 1, "Going further (optional)", font=F_B)
 MORE = [("Event_Study, Survivorship, Delay_Cost", "How the shares reacted to shocks and news; what delay costs"),
         ("Industry_Data, Industry_vs_Company, Literature", "The industry in numbers; how each company compares; research we used"),
         ("MonteCarlo, Scenarios_Implied, ResidualIncome", "How uncertain the DCF is; other valuation routes"),
-        ("Concept_Map", "Where each course concept is applied")]
+        ("Concept_Map", "Where each course concept is applied"), ("Strategy", "Porter's five forces and the BCG matrix")]
 for i, (a, b_) in enumerate(MORE):
     put(sh, 15 + i, 2, a, font=F_B); put(sh, 15 + i, 4, b_)
-note(sh, 20, "Tip for the viva: change a blue input on Inputs (for example terminal growth) and watch value per share move on the DCF sheets and Summary.")
+note(sh, 21, "Tip for the viva: change a blue input on Inputs (for example terminal growth) and watch value per share move on the DCF sheets and Summary.")
 wb.move_sheet("Start_Here", offset=-(len(wb.sheetnames) - 1))
 wb["Start_Here"].sheet_properties.tabColor = "C08A3E"
 wb.active = 0

@@ -1073,6 +1073,11 @@ for co in TARGETS:
     sm.add_chart(bc, f"H{rr0 - 1}")
     r += 6
 
+exec(open(ROOT / "scripts" / "model_final_sheets.py").read())
+for _nm, _pos in [("Dashboard", 1), ("Final_Evaluation", 2)]:
+    wb.move_sheet(_nm, offset=_pos - wb.sheetnames.index(_nm))
+wb.move_sheet("Strategy", offset=wb.sheetnames.index("Recast") - wb.sheetnames.index("Strategy"))
+
 # =====================================================================================
 # INDEX content
 # =====================================================================================
@@ -1103,12 +1108,15 @@ idx_rows = [
     ("NAV_SOTP / Broker_Views", "Cross-check", "Practitioner NAV/SOTP and embedded-profit valuation; public broker targets"),
     ("Dimson_Beta / Macro_Cycle", "Module 6 / context", "Thin-trading-adjusted betas; rates, housing volumes, GDP outlook"),
     ("Concept_Map", "All", "Every course, textbook and prior-project concept → the sheet where it is applied"),
+    ("Dashboard", "All", "The answer on one page: price, WACC, every method, fair value, rating"),
+    ("Final_Evaluation", "Modules 7–8", "Weighted fair value (50% DCF, 25% peer P/E, 25% brokers' method) and rating"),
+    ("Strategy", "Module 2", "Porter's five forces and BCG matrix with chart"),
 ]
 hdr(idx, 4, ["No.", "Sheet", "What it does", "Course module"])
 for i, (s, m, d) in enumerate(idx_rows):
     put(idx, 5 + i, 1, i + 1); put(idx, 5 + i, 2, s, font=F_B); put(idx, 5 + i, 3, d); put(idx, 5 + i, 4, m)
-note(idx, 31, "Colour code: blue font on cream = hard-coded input with source; black = formula; green fill = key output.")
-note(idx, 32, "Data: Yahoo Finance consolidated statements & NSE prices; FRED/OECD (G-Sec); Damodaran Online (ERP, CRP, spreads).")
+note(idx, 6 + len(idx_rows), "Colour code: blue font on cream = hard-coded input with source; black = formula; green fill = key output.")
+note(idx, 7 + len(idx_rows), "Data: Yahoo Finance consolidated statements & NSE prices; FRED/OECD (G-Sec); Damodaran Online (ERP, CRP, spreads).")
 
 wb.active = wb.sheetnames.index("Index")
 wb.calculation.fullCalcOnLoad = True
