@@ -85,11 +85,11 @@ bullets([
      f"Lens B uses Damodaran's India industry beta across 156 developers (WACC {pc(D['W_B']['wacc'])}, {pc(G['W_B']['wacc'])}, {pc(P['W_B']['wacc'])}). Large, liquid developers are far more market-sensitive than the industry average, which is diluted by thinly traded small caps."),
     ("Intrinsic value sits well below price under either lens.", f"DCF values are {rs(vA['DLF'])} / {rs(vB['DLF'])} for DLF, {rs(vA['GPL'])} / {rs(vB['GPL'])} for Godrej and {rs(vA['PML'])} / {rs(vB['PML'])} for Phoenix against prices of {rs(price['DLF'])}, {rs(price['GPL'])} and {rs(price['PML'])}. "
      f"In 10,000 Monte Carlo draws the probability that value exceeds price is {pc(MC['DLF']['A']['prob_above_price'],1)} for DLF, {pc(MC['GPL']['A']['prob_above_price'],0)} for Godrej and {pc(MC['PML']['A']['prob_above_price'],0)} for Phoenix."),
-    ("The gap comes from long-run growth.", f"Holding our discount rates, today's prices imply perpetual growth of {pc(imp['DLF']['terminal_g'])}, {pc(imp['GPL']['terminal_g'])} and {pc(imp['PML']['terminal_g'])}, roughly India's long-run nominal GDP growth, double the {pc(I['Terminal growth rate (nominal, Rs)'])} we allow under the textbook rule that growth cannot exceed the risk-free rate forever. "
+    ("The gap comes from long-run growth.", f"Holding our other DCF assumptions fixed, today's prices imply roughly {pc(imp['DLF']['terminal_g'])}, {pc(imp['GPL']['terminal_g'])} and {pc(imp['PML']['terminal_g'])}, roughly India's long-run nominal GDP growth, double the {pc(I['Terminal growth rate (nominal, Rs)'])} we allow under the textbook rule that growth cannot exceed the risk-free rate forever. "
      "The market is pricing these firms as perpetual claims on Indian growth."),
-    ("The practitioner view agrees on the ranking.", f"Rebuilding the sell-side's NAV method from company disclosures, DLF's identifiable assets are worth {rs(N['NAV']['dlf_nav_ps'])} a share, close to our DCF, so {pc(N['NAV']['dlf_land']/N['NAV']['dlf_mcap'],0)} of its market value is land beyond the visible pipeline. "
+    ("The practitioner view closes the gap only by paying for land.", f"Rebuilding the sell-side's NAV method from company disclosures, DLF's identifiable assets are worth {rs(N['NAV']['dlf_nav_ps'])} a share, close to our DCF, so {pc(N['NAV']['dlf_land']/N['NAV']['dlf_mcap'],0)} of its market value is land beyond the visible pipeline. "
      f"Phoenix trades at {pc(N['NAV']['pml_prem'],0)} above our sum-of-the-parts NAV. Godrej is the one stock a practitioner multiple values above its price ({rs(N['NAV']['gpl_emb_ps'])} on 12x embedded profit; broker consensus about ₹2,300)."),
-    ("Against peers, the ranking is clear.", f"Godrej sits slightly below the peer median, the cheapest of our three, at {xx(RV['Godrej Properties'][12])} earnings and {xx(RV['Godrej Properties'][13],2)} book; DLF at {xx(RV['DLF Ltd'][12])} and {xx(RV['DLF Ltd'][13],2)}; Phoenix at {xx(RV['Phoenix Mills'][12])} and {xx(RV['Phoenix Mills'][13],2)}. Peer medians are {xx(med[0])} and {xx(med[1],2)} across {N['n_peers']} listed developers. "
+    ("Against peers, Godrej is the cheapest.", f"Godrej sits slightly below the peer median, the cheapest of our three, at {xx(RV['Godrej Properties'][12])} earnings and {xx(RV['Godrej Properties'][13],2)} book; DLF at {xx(RV['DLF Ltd'][12])} and {xx(RV['DLF Ltd'][13],2)}; Phoenix at {xx(RV['Phoenix Mills'][12])} and {xx(RV['Phoenix Mills'][13],2)}. Peer medians are {xx(med[0])} and {xx(med[1],2)} across {N['n_peers']} listed developers. "
      f"DLF sits above the median but inside the inter-quartile range; Phoenix has the highest P/B in the set. Phoenix's EBITDA yield of {pc(CAP['yield'])} is less than half the {pc(CAP['reit_median'])} cash yield on listed REITs."),
 ])
 callout("Our view", [f"1. Godrej Properties: the cheapest of the three relative to peers and the only one the practitioner method values above price; the risk is that land buying keeps statutory cash flow negative.",
@@ -300,7 +300,7 @@ para(f"Beta is not a constant (H3). Phoenix's rolling beta has ranged from {RB['
      f"have betas of 0.1–0.4 with R² below 12%, so we use Phoenix's own Blume-adjusted beta ({P['W Beta used']:.2f}).")
 para(f"Industry lens. Damodaran's India dataset gives an unlevered beta of {IB['Unlevered beta, cash-corrected'][0]:.2f} for 156 developers and {IB['Unlevered beta, cash-corrected'][1]:.2f} "
      f"for real-estate operators. These averages are dragged down by thinly traded small caps, whose prices react to the market with a lag (H2). We carry them as lens B "
-     f"rather than discard them, because they show how sensitive the answer is. A Dimson (1979) test confirms the bias: adding last month's market return raises the median peer beta "
+     f"rather than discard them: the lens-B DCF is averaged 50/50 with lens A in the fair value, which balances the two estimates. A Dimson (1979) test confirms the bias: adding last month's market return raises the median peer beta "
      f"from 1.47 to 1.59, and lifts small caps such as Puravankara (1.69 → 2.43) and Anant Raj (1.66 → 2.27) far more than DLF (1.70 → 1.72). For Phoenix, lens B implies a cost of equity of {pc(P['W_B']['ke'])} — below the G-Sec — so we treat it as an upper bound.")
 para("A two-factor test of interest-rate sensitivity is in Appendix B; rate risk turned out to be real but statistically weak (H4).")
 table(["", "DLF", "Godrej", "Phoenix"],
@@ -344,7 +344,7 @@ fig("lens_compare", "Figure 11 — DCF value under both lenses and a bull case, 
 fig("implied_growth", "Figure 12 — The perpetual growth rate each price implies.", 10)
 para(f"Sensitivity grids move DLF between {rs(D['gridA_min'])} and {rs(D['gridA_max'])} and no sensible combination reaches the price. Solved backwards, the price needs a target margin "
      f"of {pc(D['implied margin'],0)} for DLF and {pc(P['implied margin'],0)} for Phoenix (impossible), or a uniform discount rate of {pc(D['implied WACC'])}, {pc(G['implied WACC'])} and {pc(P['implied WACC'])}, "
-     f"or, holding our discount rates, perpetual growth of {pc(imp['DLF']['terminal_g'])}, {pc(imp['GPL']['terminal_g'])} and {pc(imp['PML']['terminal_g'])}. The third is the most economically meaningful: "
+     f"or, holding our other DCF assumptions fixed, perpetual growth of {pc(imp['DLF']['terminal_g'])}, {pc(imp['GPL']['terminal_g'])} and {pc(imp['PML']['terminal_g'])}. The third is the most economically meaningful: "
      "investors are treating these firms as perpetual claims on Indian nominal GDP. That is not irrational for an economy the IMF expects to grow 7% in real and about 10% in nominal terms in FY27 "
      "(nominal growth slowed to 8–8.5% in FY26 on low inflation), but it "
      "abandons the textbook discipline that terminal growth should not exceed the risk-free rate, and it leaves little margin of safety: the spread between the stable "
@@ -358,8 +358,8 @@ for _c, _n in [("DLF", "DLF"), ("GPL", "Godrej"), ("PML", "Phoenix")]:
         _rows.append([f"{_n} · stable cost of capital {float(_w):.1%}" + (" (base)" if _base else ""),
                       *[("—" if _gr[_w][g] is None else f"{_gr[_w][g]:,.0f}") for g in ("0.055", "0.065", "0.075", "0.085")], rs(price[_c])])
 table(["₹ per share", "g = 5.5%", "6.5%", "7.5%", "8.5%", "Price"], _rows, [6.6, 2.0, 2.0, 2.0, 2.0, 2.0],
-      "Terminal growth (columns) against the cost of capital in the stable phase (rows); '—' where growth would equal or exceed the discount rate. "
-      "Even at 8.5% growth for ever and a 9% stable cost of capital, no cell reaches today's price for DLF or Phoenix.", size=7.5)
+      "Terminal growth (columns) against the cost of capital in the stable phase (rows); '—' where the cost of capital is no more than one percentage point above growth. "
+      f"Even at 8.5% growth for ever and a 10% stable cost of capital, DLF ({rs(imp['DLF']['terminal_grid']['0.1000']['0.085'])} vs {rs(price['DLF'])}) and Phoenix ({rs(imp['PML']['terminal_grid']['0.1000']['0.085'])} vs {rs(price['PML'])}) stay below their prices.", size=7.5)
 doc.add_heading("Scenarios and simulation", 2)
 table(["₹ per share", "Bear", "Base", "Bull", "Bull + lens B", "Price"],
       [[n, *[f"{scn[c][k]:,.0f}" for k in ("bear", "base", "bull", "bull_lensB", "price")]] for n, c in [("DLF", "DLF"), ("Godrej Properties", "GPL"), ("Phoenix Mills", "PML")]],
@@ -367,7 +367,7 @@ table(["₹ per share", "Bear", "Base", "Bull", "Bull + lens B", "Price"],
 fig("monte_carlo", "Figure 13 — 10,000-draw Monte Carlo on growth, margin, capital intensity, discount rates and terminal growth.", 13)
 para(f"Godrej is the only stock with a meaningful chance of being cheap: {pc(MC['GPL']['A']['prob_above_price'],0)} under lens A and {pc(MC['GPL']['B']['prob_above_price'],0)} under lens B, because its "
      "value is the most sensitive to whether margins normalise. Godrej clears its price in the bull case under either lens; DLF and Phoenix do not clear it even then.")
-para("Residual income, abnormal-earnings growth, the dividend model and a real-option view of land give the same ranking; they are reported in Appendix A.")
+para("Residual income, abnormal-earnings growth, the dividend model and a real-option view of land are reported in Appendix A as further checks.")
 
 # ================================================================ 8 RELATIVE
 doc.add_heading("8. Relative valuation", 1)
@@ -450,8 +450,8 @@ fig("practitioner_vs_textbook", "Figure 18 — Textbook DCF, practitioner NAV, b
 bk_ = {r[0]: r for r in N["Brokers"] if r[0] in ("DLF Ltd", "Godrej Properties", "Phoenix Mills")}
 para(f"The sell-side sits above the market: median targets are {rs(bk_['DLF Ltd'][1])} for DLF, {rs(bk_['Godrej Properties'][1])} for Godrej and {rs(bk_['Phoenix Mills'][1])} for Phoenix, against prices of "
      f"{rs(price['DLF'])}, {rs(price['GPL'])} and {rs(price['PML'])}. The difference from our DCF is not arithmetic; it is the required return (asset-level 11.75–12% and cap rates of 6.5–8%, "
-     "against CAPM rates of 13–15%) and the willingness to pay for land and growth beyond any explicit forecast. Brokers and our model agree on the ranking: "
-     "Godrej offers the most upside, DLF is roughly fair, Phoenix is fully priced (H9).")
+     "against CAPM rates of 13–15%) and the willingness to pay for land and growth beyond any explicit forecast. Godrej has the strongest relative valuation across the methods; "
+     "DLF and Phoenix both come in below market in our DCFs and reach their prices only on broker targets (H9).")
 
 # ================================================================ 10 THROUGH TIME
 E = N["EV"]; DLY = N["Delay"]; ROPT = N["REITopt"]; SV = E["survivorship"]; BK = E["by_kind"]; ER = E["earnings"]
