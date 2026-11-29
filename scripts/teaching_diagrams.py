@@ -215,10 +215,9 @@ render(g, "flow_triangulation")
 g = graphviz.Graph("hyp", engine="twopi", format="png")
 g.attr(dpi="200", overlap="false", ranksep="1.7", fontname=FONT, root="h")
 g.attr("node", shape="box", fontname=FONT, fontsize="10", style="filled", color=INK, margin="0.1,0.05")
-g.node("h", "12 HYPOTHESES", fillcolor=INK, fontcolor="white", fontsize="12")
-HY = [("1 Prices assume above-normal growth", "S"), ("2 Big developers riskier than industry", "S"), ("3 Beta changes over time", "S"), ("4 Rising rates hurt developers", "W"),
-      ("5 Shares follow house prices", "R"), ("6 Advances fund growth", "S"), ("7 Book value understates capital", "S"), ("8 Phoenix priced for growth", "S"),
-      ("9 Brokers pay for land & growth", "S"), ("10 Deals move prices, profit surprises don't", "S"), ("11 Shocks temporary, failure permanent", "S"), ("12 Equity issued after run-ups", "S")]
+g.node("h", "6 HYPOTHESES", fillcolor=INK, fontcolor="white", fontsize="12")
+HY = [("1 Prices assume above-normal growth", "S"), ("2 Big developers riskier than industry", "S"), ("3 Advances fund growth (DLF)", "S"),
+      ("4 Book value understates land", "S"), ("5 Phoenix priced for growth, not rent", "S"), ("6 Brokers pay for land & growth", "S")]
 for i, (t_, r_) in enumerate(HY):
     fill = {"S": "white", "W": PAPER, "R": SIG}[r_]; fc = "white" if r_ == "R" else INK
     g.node(f"h{i}", t_ + {"S": "\nsupported", "W": "\nweak", "R": "\nrejected"}[r_], fillcolor=fill, fontcolor=fc); g.edge("h", f"h{i}", color=GREY)

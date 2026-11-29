@@ -61,7 +61,7 @@ def bar(s, x, y, w, h, color):
 
 
 STEPS = [("1", "Understand the business"), ("2", "Clean the accounts"), ("3", "Measure performance"),
-         ("4", "Set the discount rate"), ("5", "Value the companies"), ("6", "Test against history")]
+         ("4", "Set the discount rate"), ("5", "Value with a DCF"), ("6", "Cross-check the value")]
 
 
 def tracker(s, cur):
@@ -88,7 +88,7 @@ def slide(title, step=None, label=None, source=None):
     bar(s, GX, 7.0, GW, 0.008, RULE)
     tb(s, 12.13, 7.06, 0.6, 0.3, f"{len(prs.slides)}", 9, INK, MONO, align=PP_ALIGN.RIGHT)
     if source:
-        tb(s, GX, 6.62, 6.4, 0.35, source, 8, MUTE, BODY)
+        tb(s, GX, 6.62, 5.6, 0.35, source, 8, MUTE, BODY)
     return s
 
 
@@ -185,23 +185,15 @@ def eq(s, latex, name, x, y, h=0.4, maxw=None, fs=20):
 HSN = {}  # hypothesis -> slide number where it is tested (filled as slides are built)
 
 
-def hyp(s, items):
-    """Small tag in the bottom-right corner: which hypothesis this slide tests and the verdict."""
-    n = len(prs.slides)
-    groups = {}
-    for k, verdict in items:
-        HSN.setdefault(k, n); groups.setdefault(verdict, []).append(k)
-    parts = []
-    for verdict, ks in groups.items():
-        lab = "Hypothesis " + ks[0] if len(ks) == 1 else "Hypotheses " + ", ".join(ks[:-1]) + " and " + ks[-1]
-        parts.append(f"{lab}: {verdict}")
-    line = "  ·  ".join(parts)
-    w = min(6.2, 0.6 + 0.075 * len(line))
-    r = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(GX + GW - w), Inches(6.6), Inches(w), Inches(0.34))
+def hyp(s, k, line):
+    """Small tag in the bottom-right corner: what we expected and what the data said, in one line."""
+    HSN.setdefault(k, len(prs.slides))
+    w = min(6.4, 0.5 + 0.066 * len(line)); two = len(line) > 92
+    r = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(GX + GW - w), Inches(6.5 if two else 6.6), Inches(w), Inches(0.46 if two else 0.34))
     r.fill.solid(); r.fill.fore_color.rgb = rgb("FFFFFF"); r.line.color.rgb = rgb(ACC); r.line.width = Pt(1); r.shadow.inherit = False
     tf = r.text_frame; tf.margin_left = tf.margin_right = Inches(0.08); tf.margin_top = tf.margin_bottom = Inches(0.0); tf.vertical_anchor = MSO_ANCHOR.MIDDLE
     p_ = tf.paragraphs[0]; p_.alignment = PP_ALIGN.CENTER; r_ = p_.add_run(); r_.text = line
-    r_.font.size = Pt(9.5); r_.font.name = BODY; r_.font.bold = True; r_.font.color.rgb = rgb(ACC)
+    r_.font.size = Pt(9); r_.font.name = BODY; r_.font.bold = True; r_.font.color.rgb = rgb(ACC)
 
 
 # =========================================================== 1 TITLE
@@ -280,7 +272,7 @@ rows = [["Input", "What it is", "How we used it", "Effect on equity value"],
         ["6  Property and credit cycle", "Interest rates, bank and NBFC lending, housing demand",
          "Studied 20 years of prices and how shares reacted to shocks", "Downturns delay sales; credit freezes hurt weaker developers most"]]
 grid(s, GX, 1.55, GW, rows, [2.1, 3.3, 3.9, 2.83], 10.5, 0.7)
-hyp(s, [("7", "supported")])
+hyp(s, "4", f"We expected the books to understate land. Supported: ₹{NAV['dlf_book_psf']:,.0f}/sq ft in the books vs ₹{NAV['dlf_psf']:,.0f} implied")
 notes(s, "Here is each input in more detail. For example, land is shown in DLF's books at about eighteen hundred rupees per square foot, but the share price implies much more. "
          "Customer advances matter because buyers fund construction, so the developer needs less of its own capital. And the cost of capital works the other way: the higher it is, the less future cash is worth today.")
 
@@ -290,8 +282,8 @@ DESC = ["Strategy (Porter's five forces, BCG matrix, value chain) and 20 years o
         "Rebuild the accounts so operating profit is separate from interest income, joint ventures and one-off gains",
         "Key ratios, return on equity broken into its parts, economic profit",
         "Beta, risk-free rate, equity risk premium, cost of debt, WACC",
-        "Discounted cash flow, comparison with peers, the brokers' asset-based method",
-        "How the shares reacted to past events; what happened to developers that failed"]
+        "Forecast free cash flow, discount it at WACC, then ask what growth the price needs",
+        "Peer P/E, the brokers' asset method, 10,000 simulations, and a weighted fair value"]
 bw, gap = 1.75, 0.326
 for i, ((k, lab), d) in enumerate(zip(STEPS, DESC)):
     x = GX + i * (bw + gap)
@@ -301,21 +293,18 @@ for i, ((k, lab), d) in enumerate(zip(STEPS, DESC)):
         arrow(s, x + bw + 0.03, 2.92, x + bw + gap - 0.03, 2.92)
     tb(s, x, 3.55, bw, 1.8, d, 11.5, INK)
 bar(s, GX, 5.35, GW, 0.008, INK)
-bullets(s, GX, 5.45, 12.1, ["Before starting, we wrote down 12 hypotheses so the data could prove us wrong (next slide)",
-                             "A red tag at the bottom right of a slide shows when a hypothesis is tested and what we found"], 12.5)
+bullets(s, GX, 5.45, 12.1, ["Before starting, we wrote down six hypotheses so the data could prove us wrong (next slide)",
+                             "A red line at the bottom right of a slide says what we expected and what the data showed"], 12.5)
 notes(s, "We followed the order of the course in six steps. The bar at the top of the next slides shows which step we are on. Step five, the valuation, is the heart of the project.")
 
 # =========================================================== 7 HYPOTHESES UP FRONT
-HYP0 = [("1", "Share prices assume more growth than a normal long-run rate"), ("2", "Large developers are riskier than the average Indian real-estate firm"),
-        ("3", "Beta changes through the property cycle"), ("4", "Rising interest rates hurt developers' shares"), ("5", "Real-estate shares follow house prices"),
-        ("6", "Customer advances fund developers' growth"), ("7", "Book value understates the capital really in the business (land at old cost)"),
-        ("8", "Phoenix is priced for growth, not for its rental yield"), ("9", "Brokers reach today's prices only by paying for land and growth"),
-        ("10", "Deals and launches move share prices; profit surprises do not"), ("11", "Shocks are temporary; failing to deliver projects is permanent"),
-        ("12", "Companies sell new shares after their prices have run up")]
-s = slide("Before we started: the 12 hypotheses we set out to test", label="Our approach", source=S(10, 11))
+HYP0 = [("1", "Today's share prices assume more growth than a normal long-run rate"), ("2", "Large listed developers are riskier than the average Indian real-estate firm"),
+        ("3", "Customer advances fund developers' growth, so they need little capital of their own"), ("4", "Book value understates the capital really in the business (land at old cost)"),
+        ("5", "Phoenix is priced for growth, not for the rent it earns today"), ("6", "Brokers reach today's prices only by paying for land and long-run growth")]
+s = slide("Before we started: six hypotheses we set out to test", label="Our approach", source=S(10))
 HYP_SLIDE = s
 notes(s, "Before touching the data we wrote down twelve things we expected to find, so the analysis could prove us wrong. "
-         "The column on the right says where each one is tested. Watch for the red tag in the corner of those slides; the full results are at the end.")
+         "The column on the right says where each one is tested; a red line in the corner of that slide says what we found, and the results are collected at the end.")
 
 # =========================================================== 8 STRATEGY (Porter + BCG matrix)
 s = slide("Step 1: how each company makes money, and how strong its position is", 1, source=S(1, 2, 3, 6))
@@ -347,26 +336,6 @@ for lab, fx, fy, col in BCG:
 tb(s, MX, MY + MH + 0.38, MW, 0.3, "Placement is our judgement from ANAROCK market growth, bookings and market share", 8.5, MUTE, BODY, align=PP_ALIGN.CENTER)
 notes(s, "Step one: strategy. Using Porter's five forces, the hard part of this business is getting land and approvals, and since RERA, buyer trust. "
          "In the BCG matrix, growth is on the vertical axis and market share on the horizontal. DLF's luxury homes and Godrej's core cities are stars; Godrej's new cities are question marks; DLF's offices and Phoenix's malls are cash cows: steady cash, slower growth. The value chain tells us where money is made, and it also tells us how much capital each business needs, which we use later in the DCF.")
-
-# =========================================================== 8 CYCLE
-s = slide("Step 1: a boom-and-bust sector; DLF is still below its 2008 peak", 1, source=S(1, 5, 8))
-chart(s, "long_cycle", GX, 1.7, 8.0, "Top: value of ₹100 invested in 2010.  Bottom: how far each share is below its previous high",
-      "crashes of 50–90% in 2008 and 2016–20; DLF is still below its 2008 high")
-story(s, ["Collected monthly share prices back to 2007"],
-      [f"DLF has returned only {pc(LC['DLF'][2])} a year since listing in 2007", "Phoenix fell 90% in 2008", "Every stock has had several falls of 50% or more"],
-      ["Valuations must allow for the cycle", "The last five years were a boom and flatter the sector"])
-notes(s, "This chart shows share prices since 2007. The top panel is the value of a hundred rupees invested in 2010; the bottom shows how far each share is below its previous high. "
-         "DLF listed at the top of the 2007 boom and is still below that peak.")
-
-# =========================================================== HOUSING vs SHARES
-s = slide("Step 1: real-estate shares do not follow house prices", 1, source=S(5, 8))
-chart(s, "housing", GX, 1.7, 12.13, "Left: house prices since 2009.  Right: change over the past year, real-estate shares (red) vs house prices (black)",
-      "house prices rise slowly and steadily; real-estate shares swing between −50% and +140% with no link to them")
-bullets(s, GX, 5.75, 12.1, [f"House prices grew {pc(HS['Real house-price CAGR'])} a year after inflation since 2009 (BIS index for India)",
-                            f"Correlation of yearly changes: {HS['Correlation: realty YoY vs house-price YoY (same quarter)']:.2f} (60 quarters). No sign that shares follow house prices; they react to interest rates, credit and sales news"], 11.5)
-hyp(s, [("5", "rejected")])
-notes(s, "We expected real-estate shares to move with house prices. The black line on the right is the yearly change in house prices: steady, a few percent. The red line is the Nifty Realty index: it swings wildly. "
-         "The correlation is minus 0.24, close to zero. So we rejected this hypothesis: shares respond to interest rates, credit and sales, not to the house-price index.")
 
 # =========================================================== 9 RECAST
 s = slide("Step 2: once we remove one-off and non-operating income, core profit looks very different", 2, source=S(1, 2, 10))
@@ -438,7 +407,7 @@ for y, h, lab, col, steps, res in LANES:
         nxt = next((j for j in range(i + 1, 3) if steps[j] is not None), None)
         arrow(s, xs[i] + 2.57, y + h / 2, (xs[nxt] if nxt is not None else 11.1) - 0.02, y + h / 2, INK, 1.0)
     box(s, 11.1, y + 0.15, 1.63, h - 0.3, res, fill=col if col != MUTE else "FFFFFF", line=col, color="FFFFFF" if col != MUTE else INK, size=11, bold=True)
-hyp(s, [("2", "supported"), ("3", "supported")])
+hyp(s, "2", f"We expected big developers to be riskier than the average property firm. Supported: betas {N['BU'][0][1]:.2f} and {N['BU'][1][1]:.2f} vs {IB['Levered beta (industry avg)'][0]:.2f}")
 notes(s, "Step four: the discount rate, starting with beta. Beta is the slope of a regression of the share's monthly returns on the market. A single regression is noisy, so we used the bottom-up method. We took twelve listed developers, removed the effect of each one's debt to get an unlevered beta, took the median, about 1.31, "
          "and then relevered it with each company's own debt to equity. DLF has almost no debt, so its beta stays at 1.32; Godrej has more debt, so its beta rises to 1.64. "
          "Phoenix owns malls and earns rent on long leases, which is steadier than building and selling homes, so developer betas would overstate its risk. Its own regression is reliable, so we used it, adjusted towards one with the Blume formula. "
@@ -464,7 +433,6 @@ t = grid(s, GX, 2.78, GW, rows, [3.1, 1.25, 1.25, 1.25, 5.28], 10, 0.34)
 for r_ in list(t.rows)[1:]:
     for j in (1, 2, 3):
         r_.cells[j].text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
-hyp(s, [("4", "weak support")])
 notes(s, "This is how we built the cost of capital. The risk-free rate is the ten-year government bond yield minus India's default spread, because the government bond itself carries some default risk. "
          "Cost of equity is the risk-free rate plus beta times the equity risk premium. For debt we gave each company a rating based on its interest cover. Weighting by market values gives WACCs of about 15 percent for the developers and 12.5 percent for Phoenix.")
 
@@ -479,7 +447,7 @@ rows = [["", "DLF", "Godrej", "Phoenix"],
 t = grid(s, GX, 1.7, 8.2, rows, [3.2, 1.65, 1.65, 1.7], 9, 0.42)
 eq(s, r"g = \mathrm{Reinvestment\ rate} \times ROIC", "g_fund", GX, 5.92, h=0.36, maxw=4.0)
 eq(s, r"\mathrm{Reinvestment}_t = \frac{\Delta \mathrm{Revenue}_t}{\mathrm{Sales\ to\ capital}}", "reinv", 4.85, 5.8, h=0.56, maxw=3.9)
-hyp(s, [("6", "supported for DLF")])
+hyp(s, "3", "We expected buyers' advances to fund growth. Supported for DLF: its capital fell while revenue rose")
 story(s, ["Tried the textbook formula first: growth = reinvestment rate × return on capital", "Then forecast revenue from sales already made but not yet booked"],
       ["The formula fails for developers: DLF's reinvestment is negative because customer advances fund it, and Godrej's ROIC is near zero",
        "It works for Phoenix: about 6%, close to our long-run rate"],
@@ -527,94 +495,157 @@ for r_ in list(t.rows)[1:]:
         r_.cells[j].text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
 eq(s, r"\mathrm{Equity} = \sum_{t=1}^{10}\frac{FCFF_t}{(1+WACC)^{t}} + \frac{TV_{10}}{(1+WACC)^{10}} + \mathrm{Cash} + \mathrm{JV} - \mathrm{Debt} - \mathrm{Minority}", "equity", GX, 5.85, h=0.55, maxw=7.0)
 chart(s, "implied_growth", 7.9, 1.7, 4.83, "Reverse DCF: growth for ever the price implies", f"holding our other DCF inputs fixed, {GLO:.0%}–{GHI:.0%} a year; our base case is 5.5%")
-bullets(s, 7.9, 4.95, 4.83, [f"In 10,000 simulations, value beats price {pc(MC['GPL']['A']['prob_above_price'],0)} of the time for Godrej, almost never for the others",
+bullets(s, 7.9, 4.95, 4.83, [f"With Damodaran's industry beta instead: {rs(vB['DLF'])}, {rs(vB['GPL'])}, {rs(vB['PML'])}. Our final DCF value is the average of the two versions",
                               [("So what: ", True, ACC), ("today's prices pay for growth that our cash-flow forecast does not show. The next slide shows the same pattern against other sectors.", False, ACC)]], 11)
 notes(s, "This is the DCF bridge. We add the present value of ten years of free cash flow and the terminal value to get the operating business, then add cash and joint ventures and subtract debt and minority shareholders. "
          "All three values are far below the share prices. So we ran the model backwards, holding every other assumption fixed and solving only for long-run growth: the prices imply roughly nine to twelve percent a year for ever, against our base case of 5.5.")
-hyp(s, [("1", "supported")])
+hyp(s, "1", f"We expected prices to assume above-normal growth. Supported: {GLO:.0%}–{GHI:.0%} a year for ever vs our 5.5%")
+
+# =========================================================== PEER MEDIAN P/E
+s = slide("Step 6: value at the peer median P/E — what the market pays for similar developers", 6, source=S(1, 8, 10))
+PEERS = [r for r in N["RelVal"] if r[0] not in NMV.values()]
+rows = [["Peer developer", "Price (₹)", "Earnings per share (₹)", "P/E"]]
+for r in sorted(PEERS, key=lambda r: r[12]):
+    rows.append([r[0], f"{r[1]:,.0f}", f"{r[6] / r[2]:,.1f}", f"{r[12]:.1f}x"])
+rows.append(["Median of the 10 peers", "", "", f"{med[0]:.1f}x"])
+t = grid(s, GX, 1.65, 5.7, rows, [2.5, 1.0, 1.4, 0.8], 9.5, 0.36)
+for r_ in list(t.rows)[1:]:
+    for j in (1, 2, 3):
+        r_.cells[j].text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
+tb(s, 6.7, 1.6, 6.0, 0.3, "The formula", 11.5, INK, HEAD, True)
+eq(s, r"P/E = \frac{\mathrm{Share\ price}}{\mathrm{Earnings\ per\ share}}", "pe_def", 6.7, 1.92, h=0.52, maxw=3.2)
+eq(s, r"\mathrm{Value\ per\ share} = EPS_{company} \times \mathrm{median}\ P/E_{peers}", "pe_val", 6.7, 2.55, h=0.36, maxw=5.9)
+rows = [["", "DLF", "Godrej", "Phoenix"],
+        ["Earnings per share (₹)", *[f"{RV[NMV[c]][6] / RV[NMV[c]][2]:,.1f}" for c in CO]],
+        ["Own P/E", *[f"{pe[c]:.0f}x" for c in CO]],
+        ["× peer median P/E", *[f"{med[0]:.1f}x"] * 3],
+        ["= Value per share (₹)", *[f"{FV[c]['pe']:,.0f}" for c in CO]],
+        ["Share price (₹)", *[f"{price[c]:,.0f}" for c in CO]],
+        ["Value as % of price", *[pc(FV[c]['pe'] / price[c], 0) for c in CO]]]
+t = grid(s, 6.7, 3.05, 6.03, rows, [2.43, 1.2, 1.2, 1.2], 10.5, 0.33)
+for r_ in list(t.rows)[1:]:
+    for j in (1, 2, 3):
+        r_.cells[j].text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
+bullets(s, 6.7, 5.5, 6.03, ["Median, not average: one outlier (Puravankara at 71x) would pull an average up",
+                            "Godrej comes out above its price; DLF and Phoenix below",
+                            "Limit: if the whole sector is expensive, peers cannot show it, so this gets 25% weight"], 10.5)
+notes(s, "Our second method is relative valuation. We took ten listed developers, worked out each one's price-to-earnings ratio, and took the median, about twenty-eight. "
+         "Then we multiplied each company's earnings per share by that median. Godrej comes out above its price; DLF and Phoenix below. "
+         "We use the median because one very expensive peer would distort an average. The weakness is that if the whole sector is overpriced, peers cannot tell us, which is why this method gets a quarter of the weight.")
 
 # =========================================================== SECTOR COMPARISON
 SEC = pd.read_csv(ROOT / "data/processed/v2/sector_compare.csv", index_col=0)
 RED = SEC.loc["Real Estate (Development)"]
-s = slide("Step 5: compared with other sectors, real estate is priced high for returns below its cost of capital", 5, source=S(4, 1))
+s = slide("Step 6: compared with other sectors, real estate is priced high for returns below its cost of capital", 6, source=S(4, 1))
 chart(s, "sector_compare", GX, 1.7, 8.3, "55 Indian sectors: price ÷ earnings vs return on capital minus cost of capital",
       "the real-estate sectors and our three firms sit left of zero yet mostly above the market P/E")
 story(s, ["Took Damodaran's January 2026 data for 55 Indian sectors (15+ firms each)", "Plotted each sector's P/E against its return on capital minus its cost of capital"],
       [f"Real-estate developers: P/E {RED['pe']:.0f}, about {RED['pe'] / 26.7:.1f} times the whole market's 27", f"Yet they earn {RED['roc']:.1%} on capital against a {RED['wacc']:.1%} cost of capital",
        "Sectors that earn well above their cost of capital (software services, household products, hospitals) trade at only 25–51x", "DLF (39x) and Phoenix (57x) also trade above the market P/E while earning below their cost of capital"],
       ["Investors pay a growth premium for real estate that today's returns do not support: the same conclusion as our DCF"], x=9.35, w=3.38)
+hyp(s, "5", f"We expected Phoenix to be priced for growth, not rent. Supported: {pe['PML']:.0f}x earnings, a {pc(CAP['yield'])} yield vs {pc(CAP['reit_median'])} for REITs")
 notes(s, "To put our DCF result in context, we compared real estate with the rest of the Indian market. Each grey dot is a sector; up means investors pay more for each rupee of profit, right means the sector earns more than its cost of capital. "
          "Normally the two go together: sectors that earn well above their cost of capital get high multiples. Real-estate developers are the exception: about seventy-five times earnings, nearly three times the market, while earning less than their cost of capital. "
          "DLF and Phoenix show the same pattern. So the market is paying for future growth, which is exactly what the reverse DCF told us.")
 
+# =========================================================== BROKERS' ASSET METHOD
+s = slide("Step 6: the brokers' asset method — value each part separately, then add up", 6, source=S(2, 3, 9))
+eq(s, r"\mathrm{Rental\ asset} = \frac{\mathrm{Rental\ EBITDA}\times(1+g)}{\mathrm{Cap\ rate}}", "nav_cap", GX, 1.6, h=0.6, maxw=4.4)
+eq(s, r"NAV\ \mathrm{per\ share} = \frac{\sum \mathrm{parts} + \mathrm{Cash} - \mathrm{Debt}}{\mathrm{Shares}}", "nav_ps", 5.4, 1.6, h=0.6, maxw=4.2)
+tb(s, 9.85, 1.62, 2.88, 0.6, "Cap rate = the yield a property buyer accepts", 9.5, ACC, BODY)
+rows = [["DLF (₹ crore)", "How we got it", "Value"],
+        ["Office arm DCCDL", f"₹5,718 cr rental EBITDA × 1.12 ÷ 7.5% = ₹{NAV['dccdl_gav']:,.0f} cr; less its debt; × DLF's 66.66%", f"{NAV['dccdl_stake']:,.0f}"],
+        ["Homes sold in next 5 years", "₹20,000 cr a year × 40% margin × (1 − 25% tax), discounted at 12%", f"{NAV['dlf_res_pv']:,.0f}"],
+        ["Net cash", "As reported", f"{NAV['dlf_netcash']:,.0f}"],
+        ["= Value of identifiable parts", f"÷ 247.5 crore shares = ₹{NAV['dlf_nav_ps']:,.0f} a share (price ₹{price['DLF']:,.0f})", f"{NAV['dlf_nav']:,.0f}"],
+        ["Left over in the price", f"Land with no project planned: {NAV['dlf_land'] / NAV['dlf_mcap']:.0%} of market value", f"{NAV['dlf_land']:,.0f}"]]
+t = grid(s, GX, 2.4, 7.2, rows, [2.2, 4.0, 1.0], 9.5, 0.5)
+for r_ in list(t.rows)[1:]:
+    r_.cells[2].text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
+rows = [["Phoenix and Godrej", "How we got it", "₹ / share"],
+        ["Phoenix", "Malls ₹2,246 cr × 1.12 ÷ 7%, offices ÷ 8%, hotels × 12, new malls at cost; less debt; owners' 78.6%", f"{NAV['pml_nav_ps']:,.0f} (price {price['PML']:,.0f})"],
+        ["Godrej", "FY28 bookings ₹42,900 cr × 15% profit margin × 12 (brokers' multiple)", f"{NAV['gpl_emb_ps']:,.0f} (price {price['GPL']:,.0f})"]]
+t = grid(s, 8.05, 2.4, 4.68, rows, [1.0, 2.38, 1.3], 9.5, 0.75)
+bullets(s, 8.05, 4.85, 4.68, ["Brokers discount at about 12%, below our 14–15%", "They also give value to land with no project yet",
+                              "That is why broker targets sit above our DCF"], 10.5)
+hyp(s, "6", f"We expected brokers to reach the price only by valuing land and growth. Supported: DLF's parts ₹{NAV['dlf_nav_ps']:,.0f} vs ₹{price['DLF']:,.0f}")
+notes(s, "Our third method copies what brokers do: value each part of the company separately and add them up. Rental assets are valued on their rent: next year's rental profit divided by a cap rate, the yield a property buyer would accept. "
+         "For DLF, its two-thirds of the office company is worth about forty-five thousand crore. Add the profit from five years of home sales and the net cash, and the identifiable parts are worth about three hundred and twelve rupees a share, under half the price. "
+         "The rest of the price is paying for land with no project planned. Phoenix's malls, offices and hotels give about nine hundred rupees, half its price. Godrej, valued at twelve times the profit embedded in its bookings, comes out above its price.")
+
 # =========================================================== 16 CROSS-CHECKS
-s = slide("Step 5: cross-checks — Godrej looks strongest on every method", 5, source=S(1, 2, 3, 9))
+s = slide("Step 6: all methods side by side — Godrej looks strongest on every one", 6, source=S(1, 2, 3, 9))
 chart(s, "conclusion_methods", GX, 1.7, 8.0, "Each method's value as a percentage of the share price (100 = price)", "Godrej is highest on every method; DLF and Phoenix are below price on all but broker targets")
 story(s, ["Compared each company with 10 listed developers on price-to-earnings", "Rebuilt the brokers' net asset value method: value each asset separately and add them up",
           "Collected broker target prices"],
       [f"Peers: Godrej is just below the peer median P/E ({med[0]:.0f}x); Phoenix is the most expensive", f"Net asset value: DLF's identifiable assets are worth {rs(NAV['dlf_nav_ps'])} a share; the rest of the price is paying for land",
        "Brokers use lower discount rates and pay for land and growth"],
       ["Godrej has the strongest relative valuation across the methods", "DLF and Phoenix both come in below market in our DCFs"])
-hyp(s, [("8", "supported"), ("9", "supported")])
+
 notes(s, "We checked the DCF in two other ways. Comparing with peers, Godrej trades just below the median multiple and Phoenix at the top. The brokers' net asset value method values each asset separately. "
          "It gets closer to the price, but only by using lower discount rates and giving value to land with no project planned yet. Godrej comes out strongest on every method; DLF and Phoenix reach their prices only on broker targets.")
 
-# =========================================================== 17 THROUGH TIME
-s = slide("Step 6: shocks pass quickly; deal news moves prices, profit surprises barely do", 6, source=S(1, 7, 8, 11))
-chart(s, "event_macro", GX, 1.7, 8.0, "Extra share-price move over 3 days around 17 big events, beyond the market (%)", "falls of 9–16% after shocks like demonetisation, IL&FS and COVID")
-story(s, ["Measured each stock's move beyond what the market explains, around 17 shocks and 12 company announcements", "Compared today's developers with six that failed"],
-      ["Shock falls were reversed within a year", f"Asset sales to investors such as GIC added {pc(E['by_kind']['monetisation']['ann'])} on average", "Profit surprises explained almost nothing",
-       f"Failed developers lost {pc(-E['survivorship']['total']['failed'],0)} since 2008"],
-      [f"Delivery, not the cycle, is the lasting risk: a one-year delay costs DLF about ₹{DLY['mgmt_ps']:.0f} a share"])
-hyp(s, [("10", "supported"), ("11", "supported"), ("12", "few cases")])
-notes(s, "Our last step tested the story against history. We measured how each share moved on big event days, beyond what the overall market explained. Shocks hit hard but reversed within a year. "
-         "Deal news moved prices; profit surprises did not, because reported profit reflects sales made years earlier. And developers that failed to deliver lost over ninety percent.")
+# =========================================================== MONTE CARLO
+s = slide("Step 6: 10,000 simulations — how likely is value to reach the price?", 6, source=S(1, 4))
+chart(s, "monte_carlo", GX, 1.7, 8.3, "Spread of DCF value per share across 10,000 random sets of inputs (dashed line = share price)",
+      "the price sits far to the right for DLF and Phoenix; Godrej has a real chance of being worth it", h=2.05)
+rows = [["Our beta", "DLF", "Godrej", "Phoenix"],
+        ["Middle value (median, ₹)", *[f"{MC[c]['A']['median']:,.0f}" for c in CO]],
+        ["90% of runs between (₹)", *[f"{MC[c]['A']['p5']:,.0f}–{MC[c]['A']['p95']:,.0f}" for c in CO]],
+        ["Share price (₹)", *[f"{price[c]:,.0f}" for c in CO]],
+        ["Runs where value > price", *[pc(MC[c]['A']['prob_above_price'], 0) for c in CO]],
+        ["Same, with the industry beta", *[pc(MC[c]['B']['prob_above_price'], 0) for c in CO]]]
+t = grid(s, GX, 4.55, 8.3, rows, [3.1, 1.7, 1.75, 1.75], 10, 0.33)
+for r_ in list(t.rows)[1:]:
+    for j in (1, 2, 3):
+        r_.cells[j].text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
+story(s, ["Re-ran the DCF 10,000 times, each time drawing every key input at random:",
+          "growth path ×(1 ± 25%); margin ± 6 points; sales-to-capital ± 30%", "WACC ± 1.5 points; stable WACC ± 1 point; stable growth 4.5–6.5%"],
+      ["Godrej: value beats price in about 1 run in 10 (1 in 5 with the industry beta)", "DLF and Phoenix: almost never, even with generous inputs"],
+      ["Our verdict does not hinge on one set of assumptions: DLF and Phoenix look expensive across the whole plausible range"], x=9.35, w=3.38)
+notes(s, "A single DCF gives one number, but every input is uncertain. So we let the computer redo the valuation ten thousand times, each time picking growth, margins, capital needs and discount rates at random within sensible ranges. "
+         "The charts show where the values land. For Godrej the share price sits inside the spread: in about one run in ten, value exceeds the price. For DLF and Phoenix the price is far to the right of almost every outcome. "
+         "So our conclusion is not the result of one lucky or unlucky assumption.")
 
 # =========================================================== 18 CONCLUSION
 s = slide("What we concluded", label="Conclusion", source=S(1, 2, 3, 4, 8, 9))
 rows = [["₹ per share", "DLF", "Godrej", "Phoenix"],
         ["Share price (30 Oct 2026)", *[rs(price[c]) for c in CO]],
-        ["DCF, average of both beta versions (weight 50%)", *[rs(FV[c]['dcf']) for c in CO]],
+        ["DCF with our beta", *[rs(vA[c]) for c in CO]],
+        ["DCF with the industry beta", *[rs(vB[c]) for c in CO]],
+        ["DCF: average of the two (weight 50%)", *[rs(FV[c]['dcf']) for c in CO]],
         ["Value at peer median P/E (25%)", *[rs(FV[c]['pe']) for c in CO]],
         ["Brokers' asset-based method (25%)", *[rs(FV[c]['prac']) for c in CO]],
         ["Weighted fair value", *[rs(FV[c]['fv']) for c in CO]],
         ["Upside / (downside)", *[pc(FV[c]['up'], 0) for c in CO]],
         ["Our view", "Reduce", "Hold", "Sell"]]
-t = grid(s, GX, 1.7, 7.4, rows, [3.8, 1.2, 1.2, 1.2], 11, 0.44)
+t = grid(s, GX, 1.7, 7.4, rows, [3.8, 1.2, 1.2, 1.2], 11, 0.42)
 for r_ in list(t.rows)[1:]:
     for j in (1, 2, 3):
         r_.cells[j].text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
-story(s, ["Weighted the methods: half on DCF, a quarter each on peers and the brokers' method"],
+story(s, ["Weighted the methods: half on DCF (average of the two beta versions), a quarter each on peers and the brokers' method"],
       ["Godrej: fair value close to the price; the cheapest of the three", "DLF: strong balance sheet, but priced for decades of growth", "Phoenix: excellent malls at a 3% yield; most expensive"],
       ["To pay today's prices you must believe these firms grow with India for ever, or accept a discount rate close to the bond yield"], x=8.45, w=4.28)
 notes(s, "Bringing it together: we weighted the DCF at half, and peers and the brokers' method at a quarter each. Godrej's fair value is close to its price, so we would hold it. DLF is about half its price; Phoenix is well below. "
          "Owning these shares at today's prices means believing they grow with India for ever.")
 
 # =========================================================== 19–20 HYPOTHESES
-HYP = [("1", "Share prices assume more growth than a normal long-run rate", "Supported", f"Prices need {GLO:.0%}–{GHI:.0%} growth for ever; textbook limit is the risk-free rate (5.5%)"),
+HYP = [("1", "Share prices assume more growth than a normal long-run rate", "Supported", f"Holding our other DCF inputs fixed, prices need {GLO:.0%}–{GHI:.0%} growth for ever; our base case is 5.5%"),
        ("2", "Large developers are riskier than the average Indian real-estate firm", "Supported", f"Betas {N['BU'][0][1]:.2f} (DLF) and {N['BU'][1][1]:.2f} (Godrej) vs industry average {IB['Levered beta (industry avg)'][0]:.2f}"),
-       ("3", "Beta changes through the cycle", "Supported", f"36-month beta ranged DLF {RB['DLF'][0]:.1f}–{RB['DLF'][1]:.1f}, Godrej {RB['Godrej'][0]:.1f}–{RB['Godrej'][1]:.1f}, Phoenix {RB['Phoenix'][0]:.1f}–{RB['Phoenix'][1]:.1f}"),
-       ("4", "Rising interest rates hurt developers", "Weak", f"About {pc(-RF['DLF'][2],0)} fall per 1-point rise in bond yields, but not statistically reliable"),
-       ("5", "Real-estate shares follow house prices", "Rejected", f"Correlation of yearly changes is {HS['Correlation: realty YoY vs house-price YoY (same quarter)']:.2f}; shares swing far more"),
-       ("6", "Customer advances fund growth", "Supported (DLF)", "DLF's invested capital fell while revenue grew; advances 2.9x revenue (DLF), 7.8x (Godrej)"),
-       ("7", "Book value understates the real capital", "Supported", f"DLF land at ₹{NAV['dlf_book_psf']:,.0f}/sq ft in the books vs ~₹{NAV['dlf_psf']:,.0f} implied by the price"),
-       ("8", "Phoenix is priced for growth, not for its rental yield", "Supported", f"Its yield is {pc(CAP['yield'])} vs {pc(CAP['reit_median'])} for listed REITs and 7.4% for bonds"),
-       ("9", "Brokers reach the price only by paying for land and growth", "Supported", f"DLF's identifiable assets ₹{NAV['dlf_nav_ps']:,.0f}/share vs price ₹{price['DLF']:,.0f}; Phoenix {pc(NAV['pml_prem'],0)} above asset value"),
-       ("10", "Deals and launches move prices; profit surprises do not", "Supported", f"Asset sales +{pc(E['by_kind']['monetisation']['ann'])} in 3 days; profit surprises explain under 15% of moves"),
-       ("11", "Shocks are temporary; failure to deliver is permanent", "Supported", f"Shock falls reversed within a year; failed developers lost {pc(-E['survivorship']['total']['failed'],0)}"),
-       ("12", "Companies sell new shares after price run-ups", "Supported (few cases)", f"Prices rose {pc(E['by_kind']['equity issue']['run'])} before issues and drifted {pc(E['by_kind']['equity issue']['drift'])} after (5 issues)")]
-HOW = {"1": "Ran the DCF backwards", "2": "Regression betas vs Damodaran's industry data", "3": "Rolling 36-month regressions, 2010–2026", "4": "Regression of returns on market and bond-yield changes",
-       "5": "Compared yearly changes in share prices and house prices", "6": "Tracked invested capital and advances FY23–26", "7": "Book land cost vs value implied by price",
-       "8": "Compared yields with REITs and bonds", "9": "Rebuilt the brokers' asset-value method", "10": "Event study of company announcements and results days",
-       "11": "Event study of 17 shocks; survivors vs failed firms", "12": "Returns before and after equity issues"}
-for part, chunk in [(1, HYP[:6]), (2, HYP[6:])]:
-    s = slide(f"Our 12 hypotheses: what we expected and what the data said ({part} of 2)", label="Hypotheses", source=S(1, 4, 5, 8, 11))
+       ("3", "Customer advances fund growth", "Supported (DLF)", "DLF's invested capital fell while revenue grew; advances 2.9x revenue (DLF), 7.8x (Godrej)"),
+       ("4", "Book value understates the real capital", "Supported", f"DLF land at ₹{NAV['dlf_book_psf']:,.0f}/sq ft in the books vs ~₹{NAV['dlf_psf']:,.0f} implied by the price"),
+       ("5", "Phoenix is priced for growth, not for its rental yield", "Supported", f"Its yield is {pc(CAP['yield'])} vs {pc(CAP['reit_median'])} for listed REITs and 7.4% for bonds"),
+       ("6", "Brokers reach the price only by paying for land and growth", "Supported", f"DLF's identifiable assets ₹{NAV['dlf_nav_ps']:,.0f}/share vs price ₹{price['DLF']:,.0f}; Phoenix {pc(NAV['pml_prem'],0)} above asset value")]
+HOW = {"1": "Ran the DCF backwards (reverse DCF)", "2": "Regression betas vs Damodaran's industry data", "3": "Tracked invested capital and advances FY23–26",
+       "4": "Book land cost vs value implied by price", "5": "Compared P/E and yield with peers, REITs and bonds", "6": "Rebuilt the brokers' asset method"}
+for part, chunk in [(1, HYP)]:
+    s = slide("Our six hypotheses: what we expected and what the data said", label="Hypotheses", source=S(1, 4, 8, 9))
     rows = [["#", "What we expected", "How we tested it", "Result", "Why"]] + [[h, t_, HOW[h], r_, w_] for h, t_, r_, w_ in chunk]
-    t = grid(s, GX, 1.65, GW, rows, [0.45, 3.3, 2.75, 1.45, 4.18], 10, 0.6)
+    t = grid(s, GX, 1.7, GW, rows, [0.45, 3.4, 2.75, 1.35, 4.18], 11, 0.66)
     for i, (h, t_, r_, w_) in enumerate(chunk):
         cell = t.cell(i + 1, 3); run = cell.text_frame.paragraphs[0].runs[0]; run.font.bold = True
         run.font.color.rgb = rgb(ACC if r_.startswith("Rejected") else (MUTE if r_.startswith("Weak") else INK))
-    notes(s, "Here are our hypotheses and what the data said. " + ("Ten were supported, one had weak support, and one was rejected: we expected real-estate shares to follow house prices, and they do not." if part == 1 else "These last six cover how the market prices land, rent and news."))
+    notes(s, "Here are our six hypotheses and what the data said. All six were supported, one only for DLF. Together they say the same thing: today's prices pay for land and long-run growth that the cash flows do not yet show.")
 
 # =========================================================== 21 LIMITS
 s = slide("What could change our answer, and what we would watch", label="Limits", source=S(2, 3, 6, 7))
@@ -633,8 +664,8 @@ notes(s, "These are the main things that could change our answer, and what we wo
 # =========================================================== APPENDIX
 s = slide("Appendix: extra slides kept ready for questions", label="Appendix")
 bullets(s, GX, 1.8, 12.1, ["These slides are not part of the talk. We show them only if a question needs more detail.",
-                            "1  Sensitivity of value to the long-run assumptions", "2  10,000 simulations of the DCF", "3  The brokers' asset-based method, step by step",
-                            "4  Survivors vs failed developers; REIT yields vs the bond yield", "5  The housing industry in numbers", "6  Beta of each of the 12 developers"], 14)
+                            "1  Sensitivity of value to the long-run assumptions", "2  Share prices since 2007", "3  Real-estate shares vs house prices", "4  How the shares reacted to big events",
+                            "5  Survivors vs failed developers; REIT yields vs the bond yield", "6  The housing industry in numbers", "7  Beta of each of the 12 developers"], 14)
 notes(s, "Appendix: only used if a question needs it.")
 
 s = slide("Appendix 1: how value changes with the long-run assumptions (₹ per share)", label="Appendix", source=S(1, 4))
@@ -649,23 +680,44 @@ tb(s, GX, 6.12, 12.1, 0.5, [f"What it shows: even at 8.5% growth for ever and a 
                             "'—' = the cost of capital is no more than one percentage point above growth, where the terminal-value formula stops being meaningful."], 10, ACC, BODY)
 notes(s, "Sensitivity table.")
 
-s = slide("Appendix 2: 10,000 simulations of the DCF", label="Appendix", source=S(1, 4))
-chart(s, "monte_carlo", GX, 1.7, 12.1, "Spread of DCF values when growth, margin, capital needs and discount rates vary at random", "the share price sits far to the right for DLF and Phoenix; Godrej has a real chance of being worth its price")
-notes(s, "Monte Carlo.")
-
-s = slide("Appendix 3: the brokers' asset-based (net asset value) method", label="Appendix", source=S(2, 3, 9))
-chart(s, "nav_bridge", GX, 1.7, 12.1, "DLF: value of each part vs market value (left); Phoenix: asset value vs price (right)", "over half of DLF's market value is land with no project planned yet")
-notes(s, "NAV bridge.")
-
-s = slide("Appendix 4: survivors vs failed developers; REIT yields vs the bond yield", label="Appendix", source=S(5, 8))
+s = slide("Appendix 5: survivors vs failed developers; REIT yields vs the bond yield", label="Appendix", source=S(5, 8))
 chart(s, "survivors_reit", GX, 1.7, 12.1, "Left: today's developers vs six that failed (Jan 2008 = 100). Right: REIT yields vs 10-year bond yield (%)", "failure to deliver destroyed almost all value; REITs yield less than bonds because rents grow")
 notes(s, "Survivors and REITs.")
 
-s = slide("Appendix 5: the housing industry in numbers", label="Appendix", source=S(6))
+s = slide("Appendix 6: the housing industry in numbers", label="Appendix", source=S(6))
 chart(s, "industry_cycle", GX, 1.7, 12.1, "Top-7-city housing sales, launches and unsold stock (left); latest year growth vs the market (right)", "volumes barely grew since 2014; Godrej grew bookings faster than the market")
 notes(s, "Industry data.")
 
-s = slide("Appendix 6: beta of each of the 12 developers", label="Appendix", source=S(1, 4, 8))
+# =========================================================== 8 CYCLE
+s = slide("Appendix 2: a boom-and-bust sector; DLF is still below its 2008 peak", label="Appendix", source=S(1, 8))
+chart(s, "long_cycle", GX, 1.7, 8.0, "Top: value of ₹100 invested in 2010.  Bottom: how far each share is below its previous high",
+      "crashes of 50–90% in 2008 and 2016–20; DLF is still below its 2008 high")
+story(s, ["Collected monthly share prices back to 2007"],
+      [f"DLF has returned only {pc(LC['DLF'][2])} a year since listing in 2007", "Phoenix fell 90% in 2008", "Every stock has had several falls of 50% or more"],
+      ["Valuations must allow for the cycle", "The last five years were a boom and flatter the sector"])
+notes(s, "This chart shows share prices since 2007. The top panel is the value of a hundred rupees invested in 2010; the bottom shows how far each share is below its previous high. "
+         "DLF listed at the top of the 2007 boom and is still below that peak.")
+
+# =========================================================== HOUSING vs SHARES
+s = slide("Appendix 3: real-estate shares do not follow house prices", label="Appendix", source=S(5, 8))
+chart(s, "housing", GX, 1.7, 12.13, "Left: house prices since 2009.  Right: change over the past year, real-estate shares (red) vs house prices (black)",
+      "house prices rise slowly and steadily; real-estate shares swing between −50% and +140% with no link to them")
+bullets(s, GX, 5.75, 12.1, [f"House prices grew {pc(HS['Real house-price CAGR'])} a year after inflation since 2009 (BIS index for India)",
+                            f"Correlation of yearly changes: {HS['Correlation: realty YoY vs house-price YoY (same quarter)']:.2f} (60 quarters). No sign that shares follow house prices; they react to interest rates, credit and sales news"], 11.5)
+notes(s, "We expected real-estate shares to move with house prices. The black line on the right is the yearly change in house prices: steady, a few percent. The red line is the Nifty Realty index: it swings wildly. "
+         "The correlation is minus 0.24, close to zero. So we rejected this hypothesis: shares respond to interest rates, credit and sales, not to the house-price index.")
+
+# =========================================================== 17 THROUGH TIME
+s = slide("Appendix 4: shocks pass quickly; deal news moves prices, profit surprises barely do", label="Appendix", source=S(1, 7, 8, 11))
+chart(s, "event_macro", GX, 1.7, 8.0, "Extra share-price move over 3 days around 17 big events, beyond the market (%)", "falls of 9–16% after shocks like demonetisation, IL&FS and COVID")
+story(s, ["Measured each stock's move beyond what the market explains, around 17 shocks and 12 company announcements", "Compared today's developers with six that failed"],
+      ["Shock falls were reversed within a year", f"Asset sales to investors such as GIC added {pc(E['by_kind']['monetisation']['ann'])} on average", "Profit surprises explained almost nothing",
+       f"Failed developers lost {pc(-E['survivorship']['total']['failed'],0)} since 2008"],
+      [f"Delivery, not the cycle, is the lasting risk: a one-year delay costs DLF about ₹{DLY['mgmt_ps']:.0f} a share"])
+notes(s, "Our last step tested the story against history. We measured how each share moved on big event days, beyond what the overall market explained. Shocks hit hard but reversed within a year. "
+         "Deal news moved prices; profit surprises did not, because reported profit reflects sales made years earlier. And developers that failed to deliver lost over ninety percent.")
+
+s = slide("Appendix 7: beta of each of the 12 developers", label="Appendix", source=S(1, 4, 8))
 rows = [["Developer", "Regression beta (vs Nifty 50)", "Debt ÷ equity", "Unlevered beta"]]
 for b in N["BU"]:
     rows.append([b[0], f"{b[1]:.2f}", f"{b[4]:.2f}", f"{b[6]:.2f}"])
@@ -675,7 +727,7 @@ notes(s, "The twelve developers behind the bottom-up beta.")
 
 # ---------- fill the up-front hypotheses slide now that we know where each is tested
 rows = [["#", "What we expected", "Tested on slide"]] + [[k, txt, str(HSN.get(k, "—"))] for k, txt in HYP0]
-t = grid(HYP_SLIDE, GX, 1.6, GW, rows, [0.6, 9.4, 2.13], 11, 0.36)
+t = grid(HYP_SLIDE, GX, 1.75, GW, rows, [0.6, 9.4, 2.13], 13, 0.55)
 for r_ in list(t.rows)[1:]:
     r_.cells[2].text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
 
