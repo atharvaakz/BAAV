@@ -426,7 +426,7 @@ def X11():
          ["Median, not average", "One unusual firm (for example Puravankara with debt/equity above 1) would pull an average but barely moves the median."],
          ["Monthly returns over 5 years", "Enough data points (about 60) while still reflecting the current business; daily data adds noise from thin trading."],
          ["Phoenix's own beta with the Blume adjustment", "Phoenix earns rent, which is steadier than building homes, so developer betas overstate its risk; REIT betas exist for only a few years and are unreliable. Blume corrects for betas drifting towards 1."],
-         ["Damodaran's industry beta only as a second version", "It is pulled down by small, rarely traded stocks whose prices react late; using it as the base would understate risk."]])
+         ["Damodaran's industry beta as a second DCF, averaged 50/50 with ours", "It is pulled down by small, rarely traded stocks whose prices react late, so using it alone would understate risk; averaging it with our bottom-up DCF balances the two estimates."]])
 
 
 def X12():
@@ -638,7 +638,7 @@ course("Module 5 (financial analysis): ratio analysis, DuPont (three-step and fi
 bu = N["BU"]
 slide_block(11, "Step 4: how we got beta, and why Phoenix is treated differently",
     ["Flowchart: start with a regression of each stock's monthly return on the Nifty 50; then three lanes. Lane 1 (DLF and Godrej): remove each of 12 peers' debt, take the median "
-     f"({N['BU_median']:.2f}), add back the company's own debt. Lane 2 (Phoenix): own regression beta, Blume adjustment towards 1. Lane 3 (second version only): Damodaran's industry beta. Each step shows its formula. The 12-developer table is now Appendix 6.",
+     f"({N['BU_median']:.2f}), add back the company's own debt. Lane 2 (Phoenix): own regression beta, Blume adjustment towards 1. Lane 3 (second version, averaged 50/50 with the main DCF in the fair value): Damodaran's industry beta. Each step shows its formula. The 12-developer table is now Appendix 6.",
      "Red line: we expected big developers to be riskier than the average property firm; supported (betas 1.70 and 2.22 vs 0.76).",
      f"Found: bottom-up beta DLF {D['W Beta used']:.2f}, Godrej {G['W Beta used']:.2f}; Phoenix is a landlord so we used its own beta adjusted towards 1: {P['W Beta used']:.2f}; Damodaran's industry beta is lower ({IB['Unlevered beta, cash-corrected'][0]:.2f}) because small stocks trade rarely.",
      "Means: a median of many firms is more reliable than one noisy regression."],
@@ -656,7 +656,7 @@ slide_block(11, "Step 4: how we got beta, and why Phoenix is treated differently
      f"0.67 × {N['Beta_Monthly']['Phoenix Mills']['Raw beta (SLOPE)']:.2f} + 0.33 × 1 = {P['W Beta used']:.2f}."],
     ["We first used each company's own regression beta, which gave Godrej a cost of equity above 21%. That seemed implausible and the confidence interval was wide, so we moved to the bottom-up method, as the course recommends. "
      "We also tried Damodaran's industry beta, which covers 156 Indian real-estate firms and is much lower. Digging into why, we found that many small developers trade rarely, so their prices react to market moves with a delay and their measured beta is too low. "
-     "A test that adds last month's market return (the Dimson adjustment) raised the median beta from 1.47 to 1.59, confirming the bias. We kept the industry beta as a second version rather than our main case."],
+     "A test that adds last month's market return (the Dimson adjustment) raised the median beta from 1.47 to 1.59, confirming the bias. So we did not use the industry beta alone: its DCF is averaged 50/50 with our bottom-up DCF in the fair value, which partly offsets any upward bias in our own beta."],
     [("Why not use each company's own beta?", "Because one regression has a large standard error; the bottom-up median averages out the noise, and relevering adjusts for each company's own debt."),
      ("Why the Hamada formula with (1 − tax)?", "Interest is tax-deductible, so the government effectively bears part of the debt burden; only the after-tax part of debt adds risk to shareholders."),
      ("Why is Phoenix treated differently?", "Its business is renting malls, which is steadier than building and selling homes. Using developer betas would overstate its risk.")])

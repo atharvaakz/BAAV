@@ -218,10 +218,10 @@ notes(s, "Good evening. We valued three Indian real-estate companies. Each one s
 s = slide("The question we set out to answer", label="Where we started",
           source=S(1, 8))
 pe = {c: RV[NMV[c]][12] for c in CO}
-BLK = [("Background", ["Real estate is one of India's biggest sectors", "We picked one company per business model: luxury homes and offices (DLF), housing in many cities (Godrej), malls (Phoenix)"]),
-       ("The puzzle", [f"The shares trade at {pe['DLF']:.0f}, {pe['GPL']:.0f} and {pe['PML']:.0f} times earnings", "A developer books revenue only when a project is finished, so profits lag sales by 3–4 years", "So the usual ratios can mislead"]),
+BLK = [("Background", ["One company per business model: luxury homes and offices (DLF), housing in many cities (Godrej), malls (Phoenix)"]),
+       ("The puzzle", [f"The shares trade at {pe['DLF']:.0f}, {pe['GPL']:.0f} and {pe['PML']:.0f} times earnings", "Developers book revenue only when a project is finished, so profit lags sales by 3–4 years and ratios mislead"]),
        ("Our question", ["Can the cash these businesses will earn justify today's prices?", "If not, what must an investor believe to pay them?"]),
-       ("Our short answer", [f"Holding our other DCF assumptions fixed, the prices imply roughly {GLO:.0%}–{GHI:.0%} growth a year for ever; our base case is 5.5%", "Godrej is the closest to fair value; Phoenix is the most expensive"])]
+       ("Our short answer", [f"The prices need {GLO*100:.0f}–{GHI:.0%} growth a year for ever (other DCF inputs held fixed); our base case is 5.5%", "Godrej is closest to fair value; Phoenix is the most expensive"])]
 for i, (lab, items) in enumerate(BLK):
     x = GX + i * 3.06; last = i == 3
     bar(s, x, 1.85, 2.86, 0.08 if last else 0.03, ACC if last else INK)
@@ -259,18 +259,18 @@ notes(s, "Before building anything we drew this map. Six things decide what a pr
 # =========================================================== 5 INPUTS EXPLAINED
 s = slide("Each input, how we measured it, and how it moves equity value", label="The big picture", source=S(2, 3, 4, 6, 7))
 rows = [["Input", "What it is", "How we used it", "Effect on equity value"],
-        ["1  Land bank", "Land held for future projects, shown in the books at what it cost years ago",
-         f"DLF market value minus office stake, profit on 5 years of home sales and net cash = what the price pays for other land: about ₹{NAV['dlf_psf']:,.0f} per sq ft vs ₹{NAV['dlf_book_psf']:,.0f} in the books", "More, cheaper land means more future projects; the books understate it"],
-        ["2  Pre-sales and advances", "Buyers pay in instalments before completion; the money sits as a liability",
-         "Used bookings and advances to forecast revenue; advances reduce the capital a developer must put in", "Cheap funding from customers means less reinvestment and more free cash"],
-        ["3  Rental assets", "Offices (DLF's DCCDL) and malls (Phoenix) that earn steady rent",
-         "Forecast rent growth; compared the rental yield with listed REITs and the bond yield", "Steady rent growth raises value and lowers risk"],
-        ["4  Cost of capital", "The return investors require for the risk taken",
-         f"Built from the bond yield, beta and the equity risk premium: {pc(D['W WACC'])} DLF, {pc(G['W WACC'])} Godrej, {pc(P['W WACC'])} Phoenix", "A higher rate means future cash is worth less today"],
-        ["5  Regulation (RERA)", "The 2016 law: 70% of buyer money goes to a project escrow account; projects must disclose status",
-         "Treated escrow cash as not free; measured the cost of delays", "Rewards developers buyers trust; delays cut value"],
-        ["6  Property and credit cycle", "Interest rates, bank and NBFC lending, housing demand",
-         "Studied 20 years of prices and how shares reacted to shocks", "Downturns delay sales; credit freezes hurt weaker developers most"]]
+        ["1  Land bank", "Land for future projects, in the books at old cost",
+         f"DLF market value minus office stake, profit on 5 years of home sales and net cash = what the price pays for other land: about ₹{NAV['dlf_psf']:,.0f} per sq ft vs ₹{NAV['dlf_book_psf']:,.0f} in the books", "More, cheaper land = more future projects"],
+        ["2  Pre-sales and advances", "Buyers pay before the flat is finished",
+         "Forecast revenue from bookings; advances cut the capital needed", "Less reinvestment, more free cash"],
+        ["3  Rental assets", "Offices (DLF's DCCDL) and malls (Phoenix)",
+         "Forecast rent growth; compared yields with REITs and bonds", "Steady rent raises value, lowers risk"],
+        ["4  Cost of capital", "The return investors require",
+         f"Built from the bond yield, beta and the equity risk premium: {pc(D['W WACC'])} DLF, {pc(G['W WACC'])} Godrej, {pc(P['W WACC'])} Phoenix", "Higher rate = future cash worth less today"],
+        ["5  Regulation (RERA)", "2016 law: 70% of buyer money locked in a project account",
+         "Treated locked cash as not free; costed delays", "Favours trusted developers; delays cut value"],
+        ["6  Property and credit cycle", "Interest rates, lending, housing demand",
+         "Studied 20 years of prices and shocks", "Downturns delay sales; weak developers suffer most"]]
 grid(s, GX, 1.55, GW, rows, [2.1, 3.3, 3.9, 2.83], 10.5, 0.7)
 hyp(s, "4", f"We expected the books to understate land. Supported: ₹{NAV['dlf_book_psf']:,.0f}/sq ft in the books vs ₹{NAV['dlf_psf']:,.0f} implied")
 notes(s, "Here is each input in more detail. For example, land is shown in DLF's books at about eighteen hundred rupees per square foot, but the share price implies much more. "
@@ -352,7 +352,7 @@ notes(s, "Step two: cleaning the accounts. We took reported profit and removed i
 s = slide("Step 3: key ratios — similar returns on equity, earned in very different ways", 3, source=S(1))
 R = lambda c, k, i=3: N[c][k][i]
 rows = [["FY26", "DLF", "Godrej", "Phoenix", "What it tells us"],
-        ["Return on equity", *[pc(R(c, "Return on equity (avg)")) for c in CO], "All three earn 10–11% for shareholders"],
+        ["Return on equity", *[pc(R(c, "Return on equity (avg)")) for c in CO], "All three earn about 10–11% for shareholders"],
         ["Net profit margin", *[pc(R(c, "Net profit margin (owners)"), 0) for c in CO], "DLF keeps the most of each rupee of sales"],
         ["Asset turnover (sales ÷ assets)", *[f"{R(c, 'Asset turnover (x)'):.2f}x" for c in CO], "Phoenix uses its assets hardest"],
         ["Equity multiplier (assets ÷ equity)", *[f"{R(c, 'DP Equity multiplier', 2):.2f}x" for c in CO], "Godrej relies most on borrowed money"],
@@ -386,9 +386,9 @@ LANES = [
      [(f"1  Own regression beta", rf"\beta_{{raw}} = {BM['Phoenix Mills']['Raw beta (SLOPE)']:.2f}"),
       ("2  Blume: pull towards 1", r"\beta = 0.67\,\beta_{raw} + 0.33"), None],
      f"Phoenix {P['W Beta used']:.2f}"),
-    (5.25, 1.05, ["Second version", "check only, not our base"], MUTE,
+    (5.25, 1.05, ["Second version", "averaged 50/50 with our DCF"], MUTE,
      [("1  Damodaran: 156 Indian real-estate firms", None), (f"2  Unlevered beta {IB['Unlevered beta, cash-corrected'][0]:.2f}: low because small stocks trade rarely", None), None],
-     "WACC 4–5 points lower"),
+     "Its DCF is half of the DCF weight"),
 ]
 bar(s, 0.42, 2.22, 0.02, 5.25 + 1.05 / 2 - 2.22, INK)
 for y, h, lab, col, steps, res in LANES:
@@ -411,7 +411,7 @@ hyp(s, "2", f"We expected big developers to be riskier than the average property
 notes(s, "Step four: the discount rate, starting with beta. Beta is the slope of a regression of the share's monthly returns on the market. A single regression is noisy, so we used the bottom-up method. We took twelve listed developers, removed the effect of each one's debt to get an unlevered beta, took the median, about 1.31, "
          "and then relevered it with each company's own debt to equity. DLF has almost no debt, so its beta stays at 1.32; Godrej has more debt, so its beta rises to 1.64. "
          "Phoenix owns malls and earns rent on long leases, which is steadier than building and selling homes, so developer betas would overstate its risk. Its own regression is reliable, so we used it, adjusted towards one with the Blume formula. "
-         "Damodaran's industry beta is shown only as a second version, because it is pulled down by small stocks that rarely trade.")
+         "Damodaran's industry beta gives a second DCF. It is probably too low, because small stocks trade rarely, so we do not rely on it alone: the fair value uses the average of the two DCFs.")
 
 # =========================================================== 12 WACC
 s = slide("Step 4: from beta to the cost of capital (WACC)", 4, source=S(4, 5, 10))
@@ -428,7 +428,7 @@ rows = [["", "DLF", "Godrej", "Phoenix", "How we got it"],
         ["Cost of debt after tax", pc(D['W After-tax Kd']), pc(G['W After-tax Kd']), pc(P['W After-tax Kd']), f"(Risk-free + spreads) × (1 − {pc(I['Marginal corporate tax rate'],1)} tax)"],
         ["Debt weight (market values)", pc(D['W D / V']), pc(G['W D / V']), pc(P['W D / V']), "Debt ÷ (debt + market value of equity)"],
         ["WACC", pc(D['W WACC']), pc(G['W WACC']), pc(P['W WACC']), "Cost of equity × E/V + cost of debt × D/V"]]
-rows.append(["WACC with the industry beta (second version)", pc(D['W_B']['wacc']), pc(G['W_B']['wacc']), pc(P['W_B']['wacc']), "Shown alongside; not our base case"])
+rows.append(["WACC with the industry beta (second version)", pc(D['W_B']['wacc']), pc(G['W_B']['wacc']), pc(P['W_B']['wacc']), "Its DCF is averaged with ours in the fair value"])
 t = grid(s, GX, 2.78, GW, rows, [3.1, 1.25, 1.25, 1.25, 5.28], 10, 0.34)
 for r_ in list(t.rows)[1:]:
     for j in (1, 2, 3):
@@ -494,12 +494,12 @@ for r_ in list(t.rows)[1:]:
     for j in (1, 2, 3):
         r_.cells[j].text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
 eq(s, r"\mathrm{Equity} = \sum_{t=1}^{10}\frac{FCFF_t}{(1+WACC)^{t}} + \frac{TV_{10}}{(1+WACC)^{10}} + \mathrm{Cash} + \mathrm{JV} - \mathrm{Debt} - \mathrm{Minority}", "equity", GX, 5.85, h=0.55, maxw=7.0)
-chart(s, "implied_growth", 7.9, 1.7, 4.83, "Reverse DCF: growth for ever the price implies", f"holding our other DCF inputs fixed, {GLO:.0%}–{GHI:.0%} a year; our base case is 5.5%")
+chart(s, "implied_growth", 7.9, 1.7, 4.83, "Reverse DCF: growth for ever the price implies", f"holding our other DCF inputs fixed, {GLO*100:.0f}–{GHI:.0%} a year; our base case is 5.5%")
 bullets(s, 7.9, 4.95, 4.83, [f"With Damodaran's industry beta instead: {rs(vB['DLF'])}, {rs(vB['GPL'])}, {rs(vB['PML'])}. Our final DCF value is the average of the two versions",
-                              [("So what: ", True, ACC), ("today's prices pay for growth that our cash-flow forecast does not show. The next slide shows the same pattern against other sectors.", False, ACC)]], 11)
+                              [("So what: ", True, ACC), ("today's prices pay for growth our cash-flow forecast does not show.", False, ACC)]], 11)
 notes(s, "This is the DCF bridge. We add the present value of ten years of free cash flow and the terminal value to get the operating business, then add cash and joint ventures and subtract debt and minority shareholders. "
          "All three values are far below the share prices. So we ran the model backwards, holding every other assumption fixed and solving only for long-run growth: the prices imply roughly nine to twelve percent a year for ever, against our base case of 5.5.")
-hyp(s, "1", f"We expected prices to assume above-normal growth. Supported: {GLO:.0%}–{GHI:.0%} a year for ever vs our 5.5%")
+hyp(s, "1", f"We expected prices to assume above-normal growth. Supported: {GLO*100:.0f}–{GHI:.0%} a year for ever vs our 5.5%")
 
 # =========================================================== PEER MEDIAN P/E
 s = slide("Step 6: value at the peer median P/E — what the market pays for similar developers", 6, source=S(1, 8, 10))
@@ -541,7 +541,7 @@ chart(s, "sector_compare", GX, 1.7, 8.3, "55 Indian sectors: price ÷ earnings v
       "the real-estate sectors and our three firms sit left of zero yet mostly above the market P/E")
 story(s, ["Took Damodaran's January 2026 data for 55 Indian sectors (15+ firms each)", "Plotted each sector's P/E against its return on capital minus its cost of capital"],
       [f"Real-estate developers: P/E {RED['pe']:.0f}, about {RED['pe'] / 26.7:.1f} times the whole market's 27", f"Yet they earn {RED['roc']:.1%} on capital against a {RED['wacc']:.1%} cost of capital",
-       "Sectors that earn well above their cost of capital (software services, household products, hospitals) trade at only 25–51x", "DLF (39x) and Phoenix (57x) also trade above the market P/E while earning below their cost of capital"],
+       "Sectors that earn well above their cost of capital trade at only 25–51x", "DLF (39x) and Phoenix (57x) also trade above the market P/E while earning below their cost of capital"],
       ["Investors pay a growth premium for real estate that today's returns do not support: the same conclusion as our DCF"], x=9.35, w=3.38)
 hyp(s, "5", f"We expected Phoenix to be priced for growth, not rent. Supported: {pe['PML']:.0f}x earnings, a {pc(CAP['yield'])} yield vs {pc(CAP['reit_median'])} for REITs")
 notes(s, "To put our DCF result in context, we compared real estate with the rest of the Indian market. Each grey dot is a sector; up means investors pay more for each rupee of profit, right means the sector earns more than its cost of capital. "
@@ -576,10 +576,9 @@ notes(s, "Our third method copies what brokers do: value each part of the compan
 # =========================================================== 16 CROSS-CHECKS
 s = slide("Step 6: all methods side by side — Godrej looks strongest on every one", 6, source=S(1, 2, 3, 9))
 chart(s, "conclusion_methods", GX, 1.7, 8.0, "Each method's value as a percentage of the share price (100 = price)", "Godrej is highest on every method; DLF and Phoenix are below price on all but broker targets")
-story(s, ["Compared each company with 10 listed developers on price-to-earnings", "Rebuilt the brokers' net asset value method: value each asset separately and add them up",
-          "Collected broker target prices"],
-      [f"Peers: Godrej is just below the peer median P/E ({med[0]:.0f}x); Phoenix is the most expensive", f"Net asset value: DLF's identifiable assets are worth {rs(NAV['dlf_nav_ps'])} a share; the rest of the price is paying for land",
-       "Brokers use lower discount rates and pay for land and growth"],
+story(s, ["Put all five values on one scale: percentage of today's share price"],
+      ["Godrej is above its price on peer P/E (109%), the brokers' method (164%) and broker targets (150%)",
+       "DLF and Phoenix sit at 24–72% of price on every method except broker targets (109%, 112%)"],
       ["Godrej has the strongest relative valuation across the methods", "DLF and Phoenix both come in below market in our DCFs"])
 
 notes(s, "We checked the DCF in two other ways. Comparing with peers, Godrej trades just below the median multiple and Phoenix at the top. The brokers' net asset value method values each asset separately. "
@@ -630,7 +629,7 @@ notes(s, "Bringing it together: we weighted the DCF at half, and peers and the b
          "Owning these shares at today's prices means believing they grow with India for ever.")
 
 # =========================================================== 19–20 HYPOTHESES
-HYP = [("1", "Share prices assume more growth than a normal long-run rate", "Supported", f"Holding our other DCF inputs fixed, prices need {GLO:.0%}–{GHI:.0%} growth for ever; our base case is 5.5%"),
+HYP = [("1", "Share prices assume more growth than a normal long-run rate", "Supported", f"Holding our other DCF inputs fixed, prices need {GLO*100:.0f}–{GHI:.0%} growth for ever; our base case is 5.5%"),
        ("2", "Large developers are riskier than the average Indian real-estate firm", "Supported", f"Betas {N['BU'][0][1]:.2f} (DLF) and {N['BU'][1][1]:.2f} (Godrej) vs industry average {IB['Levered beta (industry avg)'][0]:.2f}"),
        ("3", "Customer advances fund growth", "Supported (DLF)", "DLF's invested capital fell while revenue grew; advances 2.9x revenue (DLF), 7.8x (Godrej)"),
        ("4", "Book value understates the real capital", "Supported", f"DLF land at ₹{NAV['dlf_book_psf']:,.0f}/sq ft in the books vs ~₹{NAV['dlf_psf']:,.0f} implied by the price"),
