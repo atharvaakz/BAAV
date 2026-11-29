@@ -120,9 +120,56 @@ def slide_block(n, title, on_slide, explain, how=None, qa=None):
     H3("What it means, explained from scratch"); [para(x) for x in explain]
     if how:
         H3("How we got here"); [para(x) for x in how]
+    if n in EXTRAS:
+        EXTRAS[n]()
     if qa:
         H3("Questions you may be asked"); [para(a, bold_lead="Q: " + q) for q, a in qa]
 
+
+
+# ---------- equations (LaTeX → native Word math via pandoc) and diagrams ----------
+EQS = []
+TEACH = ROOT / "reports/charts/teach"
+_FIG = [0]
+
+
+def eq(latex, note=None):
+    EQS.append(latex)
+    doc.add_paragraph(f"[[EQ{len(EQS) - 1}]]")
+    if note:
+        para(note, color=MUTE, size=9)
+
+
+def fig(name, title, takeaway, width=16.0):
+    _FIG[0] += 1
+    p_ = doc.add_paragraph(); r_ = p_.add_run(f"Diagram {_FIG[0]}. {title}"); r_.bold = True; r_.font.name = "Arial"; r_.font.size = Pt(10)
+    doc.add_picture(str(TEACH / f"{name}.png"), width=Cm(width))
+    para("What it shows: " + takeaway, color=SIG, size=9.5)
+
+
+def why(rows):
+    H3("What we used and why")
+    table(["What we used", "Why we used it (and why not the alternative)"], rows, [5.0, 11.5], 9)
+
+
+def finalize_equations():
+    import subprocess, tempfile, zipfile, copy
+    from lxml import etree
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    (tmp / "e.md").write_text("\n\n".join("$$" + e + "$$" for e in EQS))
+    subprocess.run(["pandoc", str(tmp / "e.md"), "-o", str(tmp / "e.docx")], check=True)
+    xml = etree.fromstring(zipfile.ZipFile(tmp / "e.docx").read("word/document.xml"))
+    W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"; M = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+    paras = [p_ for p_ in xml.iter("{%s}p" % W) if p_.find(".//{%s}oMath" % M) is not None]
+    assert len(paras) == len(EQS), (len(paras), len(EQS))
+    for p_ in list(doc.paragraphs):
+        tx = p_.text
+        if tx.startswith("[[EQ") and tx.endswith("]]"):
+            i = int(tx[4:-2]); new = copy.deepcopy(paras[i])
+            p_._p.getparent().replace(p_._p, new)
+
+
+EXTRAS = {}
 
 f0 = lambda x: f"{x:,.0f}"
 
@@ -208,6 +255,30 @@ for term, what, how in GL:
     p_ = doc.add_paragraph(); r_ = p_.add_run(term); r_.bold = True; r_.font.name = "Arial"; r_.font.size = Pt(10.5)
     bul([("What it is:", what), ("How we used it:", how)])
 
+
+H1("Part 0B. The income statement as a map: where every line is used")
+para("Almost every number in our valuation starts in the income statement (the statement of revenue, costs and profit) or the balance sheet. "
+     "The first diagram runs down the income statement line by line, from sales to earnings per share. The grey boxes on the right show where each line is used later in our analysis. "
+     "The second diagram shows how we turn the balance sheet into 'invested capital', the money tied up in the business, which several later formulas need.")
+fig("income_flow", "From sales to earnings per share, with every place each line is used", "each profit line feeds a different part of the analysis: EBIT feeds the DCF and the cost of debt, profit after tax feeds ROE and P/E, EBITDA feeds multiples and cap rates.", 15.5)
+eq(r"\text{Gross profit} = \text{Revenue} - \text{Cost of revenue}")
+eq(r"\text{EBITDA} = \text{Gross profit} - \text{Employee and other expenses}")
+eq(r"\text{EBIT} = \text{EBITDA} - \text{Depreciation and amortisation}")
+eq(r"\text{PBT} = \text{EBIT} + \text{Other income} - \text{Finance cost}")
+eq(r"\text{PAT} = \text{PBT} - \text{Tax} + \text{Share of JV profit}")
+eq(r"\text{EPS} = \frac{\text{PAT to owners}}{\text{Number of shares}}")
+eq(r"\text{NOPAT} = \text{EBIT}\times(1-t)", "NOPAT is the profit of the business as if it had no debt: we tax operating profit directly. This is the starting point of free cash flow.")
+why([["Core EBIT (operating profit without other income)", "Valuation should rest on the business itself. Interest on cash and one-off gains are not repeatable operating income; cash is added separately at the end."],
+     ["NOPAT instead of PAT", "PAT is after interest, so it depends on how the firm is financed. NOPAT removes financing, which WACC then accounts for. Using PAT with WACC would count the cost of debt twice."],
+     ["Interest actually paid, not finance cost", "Under Ind AS 23 most interest is added to inventory, so the expensed finance cost understates what lenders receive."]])
+fig("invested_capital", "From the balance sheet to invested capital", "invested capital is the base for ROIC, the reinvestment rate, EVA and sales-to-capital.", 15.5)
+eq(r"\text{Invested capital} = \text{Equity} + \text{Debt} + \text{Minority interest} - \text{Cash} - \text{JV investments}")
+eq(r"\text{ROIC} = \frac{\text{NOPAT}}{\text{Invested capital}}")
+
+H1("Part 0C. Two maps of the whole project")
+fig("mind_drivers", "Mind map: what drives the equity value of a property company", "six inputs: three create value (land, advances, rental assets), three decide what investors pay for it (cost of capital, regulation, cycle).", 15.5)
+fig("mind_course", "Mind map: which course module gave us which tool", "every method we used comes from a course module; the grey boxes show where each was applied.", 15.5)
+
 H1("Part 1. The finance you need, from zero")
 
 H2("1.1 A rupee today is worth more than a rupee later")
@@ -219,12 +290,15 @@ para("A business is simply a stream of future cash. Its value today is the sum o
      "This is the discounted cash flow (DCF) method, the centre of our project.")
 course("Module 7 (valuation) builds on exactly this idea; Damodaran calls it intrinsic valuation.")
 
+eq(r"PV = \frac{CF_t}{(1+r)^t}", "PV is present value, CF_t is the cash flow in year t, r is the discount rate.")
+eq(r"\text{Value} = \sum_{t=1}^{n} \frac{CF_t}{(1+r)^t}")
 H2("1.2 Riskier cash needs a higher discount rate")
 para("Investors will not accept the same return on a risky share as on a safe government bond. They demand extra return for taking risk. "
      "So the discount rate has two parts: a risk-free rate (what you earn with no risk) and a risk premium (extra for bearing risk).")
 para("A higher discount rate shrinks future cash more, so the same business is worth less if it is riskier. This is why so much of our work went into "
      "getting the discount rate right.")
 
+eq(r"\text{Required return} = \text{Risk-free rate} + \text{Risk premium}")
 H2("1.3 Profit is not cash, especially for a property developer")
 para("Accounting profit follows rules about when to record income and costs. Cash is what actually enters and leaves the bank. They can differ a lot.")
 para("For an Indian developer the gap is huge. Under the accounting standard Ind AS 115, a developer records revenue only when a project is finished and handed over. "
@@ -245,6 +319,9 @@ para("The key rule we learned: match the cash flow to the rate. FCFF goes with W
      "instead of being expensed), which makes FCFE hard to forecast. We ran FCFE only as a check.")
 course("Module 7: FCFF vs FCFE, and the matching principle between cash flow and discount rate.")
 
+eq(r"\text{FCFF} = \text{NOPAT} - \text{Reinvestment}")
+eq(r"\text{FCFE} = \text{FCFF} - \text{Interest}\times(1-t) + \text{Net new borrowing}")
+eq(r"\text{Equity value} = \text{PV of FCFF at WACC} + \text{Cash} + \text{JV} - \text{Debt} - \text{Minority}")
 H2("1.5 Beta: measuring risk the way investors see it")
 para("Not all risk matters to an investor. Risk specific to one company (a project delay, a lawsuit) can be diversified away by holding many shares. "
      "What cannot be diversified is how much a share moves with the whole market. Beta measures that.")
@@ -254,6 +331,8 @@ para("The Capital Asset Pricing Model (CAPM) turns beta into a required return: 
      "The equity risk premium is the extra return investors demand for holding the stock market rather than government bonds.")
 course("Module 6 (cost of capital): CAPM, regression beta, bottom-up beta, and the risk-free rate and risk premium for an emerging market.")
 
+eq(r"R_{i,t} = \alpha + \beta\,R_{m,t} + \varepsilon_t", "The regression behind beta: each month's share return R_i is explained by the market return R_m; beta is the slope; epsilon is the part the market does not explain.")
+eq(r"K_e = R_f + \beta \times ERP", "CAPM: cost of equity = risk-free rate + beta × equity risk premium.")
 H2("1.6 Growth is not free")
 para("To grow, a company must invest: buy land, build, open malls. That investment is cash that does not reach investors. "
      "So in a DCF, higher growth means more reinvestment, which reduces free cash flow today. Growth only adds value if the return on the money invested is higher than the cost of that money.")
@@ -262,6 +341,9 @@ para("Two measures link growth and reinvestment. The reinvestment rate is the sh
      "A second tool, which we ended up using, is the sales-to-capital ratio: how many rupees of extra revenue each rupee of new capital produces. "
      "Then reinvestment needed = increase in revenue ÷ sales-to-capital.")
 
+eq(r"\text{Reinvestment rate} = \frac{\text{Reinvestment}}{\text{NOPAT}}")
+eq(r"g = \text{Reinvestment rate} \times \text{ROIC}")
+eq(r"\text{Reinvestment}_t = \frac{\text{Revenue}_t - \text{Revenue}_{t-1}}{\text{Sales-to-capital}}")
 H2("1.7 Nothing grows faster than the economy for ever: the terminal value")
 para("We cannot forecast every year to infinity. So we forecast ten years in detail and then assume the company settles into a 'stable phase' where it grows at a constant rate for ever. "
      "The value of all cash after year 10 is called the terminal value: next year's cash flow ÷ (discount rate − growth rate).")
@@ -270,21 +352,171 @@ para("Because this formula explodes if growth gets close to the discount rate, t
      f"We used {pc(I['Terminal growth rate (nominal, Rs)'])}, just below the rupee risk-free rate of {pc(I['Rupee risk-free rate = G-Sec − default spread'],2)}.")
 course("Module 7: terminal value, stable growth, and the requirement that reinvestment in the stable phase is consistent with growth.")
 
+eq(r"TV_{10} = \frac{FCFF_{11}}{WACC_{stable} - g}", "Terminal value at year 10; g is stable growth.")
 H2("1.8 Comparing with similar companies (relative valuation)")
 para("The other way to value a share is to see what the market pays for similar companies. The price-to-earnings ratio (P/E) is the share price divided by earnings per share. "
      "If similar developers trade at 28 times earnings, a developer earning ₹20 a share might be worth about ₹560. "
      "This does not tell you whether the whole sector is cheap or expensive; it only tells you how a company compares with its peers.")
 course("Module 8 (relative valuation): choose comparable firms, standardise the multiples, look at the distribution (median and spread), and control for differences.")
 
+eq(r"\text{Value at peer P/E} = \text{EPS}\times\text{Peer median P/E}")
 H2("1.9 Adding up the parts (net asset value)")
 para("Analysts at brokerages often value developers by adding up the value of each asset: rental buildings valued on their rent, projects valued on their expected profit, "
      "plus cash, minus debt. This is called net asset value (NAV) or sum-of-the-parts. We rebuilt this method as a check on our DCF.")
 
+eq(r"\text{NAV} = \sum \text{Asset values} + \text{Cash} - \text{Debt}, \qquad \text{Rental asset value} = \frac{\text{Rental EBITDA}}{\text{Cap rate}}")
 H2("1.10 Testing against history (event studies)")
 para("To see what moves share prices, we looked at specific days (a policy shock, a company announcement) and measured how much a share moved beyond what the overall market did that day. "
      "That extra move is the 'abnormal return'. If a type of news consistently produces abnormal returns, the market cares about it.")
 
 # =====================================================================================================
+eq(r"AR_t = R_t - (\hat\alpha + \hat\beta R_{m,t}), \qquad CAR = \sum_{t=-1}^{+1} AR_t, \qquad t = \frac{CAR}{\sigma_{AR}\sqrt{3}}")
+
+
+# ---------- per-slide formulas, diagrams and justifications ----------
+def X4():
+    fig("mind_drivers", "The six inputs that drive equity value", "land, advances and rental assets create value; cost of capital, regulation and the cycle decide how much of it investors pay for.", 14)
+    why([["A value-driver map before any numbers", "So each later step tests something specific; it stopped us collecting numbers with no purpose."],
+         ["Six inputs, not more", "Each one changes either the cash flows (land, advances, rent) or the rate they are discounted at and the risk around them (cost of capital, regulation, cycle)."]])
+
+
+def X6():
+    fig("mind_course", "Course modules and where each was applied", "the six steps follow the course modules in order.", 14)
+    why([["The course order (strategy → accounts → ratios → cost of capital → valuation)", "Each step needs the one before: you cannot forecast cash without clean accounts, or discount it without a rate."],
+         ["Hypotheses written first", "So the analysis can reject ideas; otherwise it is easy to find only evidence that agrees with you."]])
+
+
+def X7():
+    eq(r"\text{Reinvestment}_t = \frac{\Delta \text{Revenue}_t}{\text{Sales-to-capital}}, \qquad \text{Sales-to-capital}_{dev} = 2.0,\;\; \text{Sales-to-capital}_{Phoenix} = 0.5")
+    why([["Porter's five forces", "To judge how much profit the industry lets firms keep; it showed land and approvals are the scarce resource, which supports high margins for firms that hold land."],
+         ["BCG matrix by business unit", "Our firms mix very different businesses (homes, offices, malls); sorting them shows which ones generate cash and which ones consume it."],
+         ["Value chain", "It tells us where each firm earns money and how much capital that needs; this set the sales-to-capital ratio in the DCF."]])
+
+
+def X9():
+    fig("income_flow", "Income statement, and where each line is used", "we keep core operating profit for the DCF and move interest income, one-offs and the JV share elsewhere.", 14)
+    eq(r"\text{Core EBIT} = \text{PBT} + \text{Finance cost} - \text{Other income} - \text{Exceptional items}")
+    eq(r"\text{NOPAT} = \text{Core EBIT}\times(1-0.2517)")
+    why([["Recasting the statements", "Reported profit mixes the business with financing and investments. Valuing the business needs its own profit only."],
+         ["Valuing DCCDL separately", "Its profit is not in DLF's revenue; leaving it in operating profit and also adding it as an investment would count it twice."]])
+
+
+def X10():
+    eq(r"ROE = \frac{\text{PAT}}{\text{Equity}} = \underbrace{\frac{\text{PAT}}{\text{Sales}}}_{\text{margin}} \times \underbrace{\frac{\text{Sales}}{\text{Assets}}}_{\text{turnover}} \times \underbrace{\frac{\text{Assets}}{\text{Equity}}}_{\text{leverage}}")
+    eq(rf"ROE_{{DLF}} \approx {R('DLF','Net profit margin (owners)'):.3f} \times {R('DLF','Asset turnover (x)'):.3f} \times {R('DLF','DP Equity multiplier',2):.2f}")
+    eq(r"\text{Interest cover} = \frac{\text{EBIT}}{\text{Interest paid}}, \qquad \text{Earnings quality} = \frac{\text{Operating cash flow}}{\text{PAT}}")
+    eq(r"\text{EVA} = (\text{ROIC} - \text{WACC}) \times \text{Invested capital}")
+    why([["ROE and DuPont", "ROE alone hides how a return is produced; DuPont shows whether it comes from pricing power, efficiency or borrowing, which carry different risks."],
+         ["ROIC and EVA", "ROE depends on debt; ROIC does not. Comparing ROIC with WACC tells us whether the business itself creates value."],
+         ["Interest actually paid in interest cover", "Expensed interest is understated because of capitalisation; lenders are paid in cash."],
+         ["Cash flow ÷ PAT", "Shows how much profit turns into cash; for developers, land purchases count as operating spending, so a negative figure can mean expansion, not distress."]])
+
+
+def X11():
+    fig("flow_beta", "How we got beta", "noisy single regressions are replaced by the median of 12 developers, adjusted for each company's own debt.", 13)
+    eq(r"\beta_U = \frac{\beta_L}{1 + (1-t)\frac{D}{E}}", "Unlevering (Hamada): removes the extra risk that debt adds to shareholders.")
+    eq(rf"\beta_{{U,DLF}} = \frac{{{bu[0][1]:.2f}}}{{1 + 0.7483 \times {bu[0][4]:.3f}}} = {bu[0][6]:.2f}, \qquad \beta_{{U,Godrej}} = \frac{{{bu[1][1]:.2f}}}{{1 + 0.7483 \times {bu[1][4]:.3f}}} = {bu[1][6]:.2f}")
+    eq(rf"\tilde\beta_U = \text{{median}}(\beta_{{U,1}},\dots,\beta_{{U,12}}) = {N['BU_median']:.2f}")
+    eq(r"\beta_L = \beta_U\left[1 + (1-t)\frac{D}{E}\right]", "Relevering: adds back the target company's own debt.")
+    eq(rf"\beta_{{DLF}} = {N['BU_median']:.2f}\times[1 + 0.7483\times{bu[0][4]:.3f}] = {D['W Beta used']:.2f}, \qquad \beta_{{Godrej}} = {N['BU_median']:.2f}\times[1 + 0.7483\times{bu[1][4]:.3f}] = {G['W Beta used']:.2f}")
+    eq(rf"\beta_{{Blume}} = 0.67\,\beta_{{raw}} + 0.33 = 0.67\times{N['Beta_Monthly']['Phoenix Mills']['Raw beta (SLOPE)']:.2f} + 0.33 = {P['W Beta used']:.2f}")
+    why([["Bottom-up beta (12 developers) instead of each firm's own regression", f"One regression is noisy: Godrej's 95% range was {N['Beta_Monthly']['Godrej Propert']['95% CI low']:.2f}–{N['Beta_Monthly']['Godrej Propert']['95% CI high']:.2f}. The median of many unlevered betas cancels much of the noise."],
+         ["Unlevering then relevering", "Peers carry different amounts of debt; removing it compares pure business risk, and adding back each company's own debt gives the risk its shareholders actually bear."],
+         ["(1 − tax) in the formula", "Interest is tax-deductible, so only the after-tax burden of debt shifts risk to shareholders."],
+         ["Median, not average", "One unusual firm (for example Puravankara with debt/equity above 1) would pull an average but barely moves the median."],
+         ["Monthly returns over 5 years", "Enough data points (about 60) while still reflecting the current business; daily data adds noise from thin trading."],
+         ["Phoenix's own beta with the Blume adjustment", "Phoenix earns rent, which is steadier than building homes, so developer betas overstate its risk; REIT betas exist for only a few years and are unreliable. Blume corrects for betas drifting towards 1."],
+         ["Damodaran's industry beta only as a second version", "It is pulled down by small, rarely traded stocks whose prices react late; using it as the base would understate risk."]])
+
+
+def X12():
+    fig("flow_wacc", "How we built the WACC", "two branches (equity and debt) are combined using market-value weights.", 14)
+    eq(rf"R_f = \text{{G-Sec}} - \text{{Default spread}} = {I['India 10-yr G-Sec yield']*100:.2f}\% - {I['India sovereign default spread (Baa3)']*100:.2f}\% = {I['Rupee risk-free rate = G-Sec − default spread']*100:.2f}\%")
+    eq(rf"ERP = ERP_{{mature}} + CRP_{{India}} = {I['Mature market ERP']*100:.2f}\% + {I['India country risk premium (CRP)']*100:.2f}\% = {I['India total ERP = mature ERP + CRP']*100:.2f}\%")
+    eq(rf"K_{{e,DLF}} = {I['Rupee risk-free rate = G-Sec − default spread']*100:.2f}\% + {D['W Beta used']:.2f}\times{I['India total ERP = mature ERP + CRP']*100:.2f}\% = {ke('DLF')*100:.2f}\%")
+    eq(rf"K_{{e,Godrej}} = {I['Rupee risk-free rate = G-Sec − default spread']*100:.2f}\% + {G['W Beta used']:.2f}\times{I['India total ERP = mature ERP + CRP']*100:.2f}\% = {ke('GPL')*100:.2f}\%, \qquad K_{{e,Phoenix}} = {ke('PML')*100:.2f}\%")
+    eq(r"K_d = R_f + \text{Country spread} + \text{Company spread (from rating)}, \qquad K_d^{after\,tax} = K_d(1-t)")
+    eq(r"WACC = K_e\frac{E}{D+E} + K_d(1-t)\frac{D}{D+E}")
+    eq(rf"WACC_{{Godrej}} = {ke('GPL')*100:.2f}\%\times{G['W E / V']:.3f} + {G['W After-tax Kd']*100:.2f}\%\times{G['W D / V']:.3f} = {G['W WACC']*100:.2f}\%")
+    why([["Removing India's default spread from the G-Sec", "A risk-free rate must have no default risk; India's bonds price in some, so leaving it in would double-count country risk with the equity premium."],
+         ["Damodaran's implied premium plus country premium", f"Our own history (2005–2026) gave an equity premium of about {pc(HE['Geometric excess (total)'])} with a standard error of {pc(HE['Standard error of arithmetic mean'])}: too uncertain. The implied premium uses today's prices and is updated regularly."],
+         ["CAPM", "The model taught in the course; it prices only market risk, which is the risk diversified investors are paid for. A two-factor test with interest rates added little (weak evidence)."],
+         ["Synthetic rating for the cost of debt", "The obvious method (interest expense ÷ debt) is distorted by capitalised interest; a rating from interest cover links the cost of debt to repayment risk."],
+         ["After-tax cost of debt", "Interest reduces taxable profit, so the true cost to the firm is lower than the interest rate."],
+         ["Market-value weights", "Investors' opportunity cost depends on what their stakes are worth today, not on historical book values."],
+         ["WACC, not Ke, for the DCF", "We discount free cash flow to the firm, which belongs to both lenders and shareholders; it must be discounted at the cost of all capital. Ke goes with cash flow to equity only."]])
+
+
+def X13():
+    fig("flow_growth", "How we chose the growth rate", "the textbook formula works for Phoenix but not for the developers, so we forecast from sales already made and tie growth to reinvestment.", 13)
+    eq(r"\text{Reinvestment rate} = \frac{\Delta\,\text{Invested capital}}{\text{NOPAT}}, \qquad g = \text{Reinvestment rate}\times\text{ROIC}")
+    eq(rf"g_{{Phoenix}} = {rir('PML'):.2f}\times{R('PML','ROIC = NOPAT / avg invested capital'):.3f} = {rir('PML')*R('PML','ROIC = NOPAT / avg invested capital')*100:.1f}\%")
+    eq(rf"\text{{Reinvestment rate}}_{{DLF}} = {rir('DLF'):.2f} < 0 \;\Rightarrow\; g \text{{ formula not meaningful}}")
+    eq(r"g_t = g_5 - \frac{t-5}{5}\,(g_5 - 5.5\%), \quad t = 6,\dots,10", "Fade: growth falls in equal steps from year 5 to the stable 5.5% in year 10.")
+    why([["Trying the textbook formula first", "It is the method taught for growth from fundamentals; it is the right first check."],
+         ["Not using it for DLF and Godrej", "DLF's reinvestment is negative because buyers' advances fund construction; Godrej's ROIC is near zero. The formula's inputs do not describe their growth."],
+         ["Forecasting from advances and bookings", "Under completion accounting, sales already made but not yet recorded are the most reliable guide to future revenue."],
+         ["Cutting DLF's FY27 to −15%", "The first-half FY27 results showed revenue down 37%; forecasts must use the latest facts."],
+         ["Sales-to-capital to link growth and reinvestment", "It makes every rupee of extra revenue cost reinvestment, so growth is never free in the model."],
+         ["A five-year fade", "Jumping straight from high growth to 5.5% would be unrealistic; firms slow gradually as projects mature."]])
+
+
+def X14():
+    fig("flow_stable", "The stable phase", "growth is capped, must be funded by reinvestment, and risk moves to average.", 14)
+    eq(r"g_{stable} \le R_f: \quad 5.5\% \le 5.51\%")
+    eq(r"\text{Reinvestment rate}_{stable} = \frac{g}{RONIC} = \frac{5.5\%}{15\%} = 36.7\%")
+    eq(r"FCFF_{11} = NOPAT_{11}\times(1 - 36.7\%)")
+    eq(rf"K_{{e,stable}} = R_f + 1\times ERP = {I['Rupee risk-free rate = G-Sec − default spread']*100:.2f}\% + {I['India total ERP = mature ERP + CRP']*100:.2f}\% = {(I['Rupee risk-free rate = G-Sec − default spread']+I['India total ERP = mature ERP + CRP'])*100:.2f}\%")
+    eq(r"TV_{10} = \frac{FCFF_{11}}{WACC_{stable} - g}")
+    why([["Stable growth of 5.5%", "A company growing faster than the economy for ever would eventually become larger than the economy; the risk-free rate is the practical cap taught in the course."],
+         ["Return on new capital of 15%", "Competition pushes long-run returns towards the cost of capital (11–13%); 15% allows a modest lasting advantage from land and brand."],
+         ["Reinvestment = g ÷ RONIC", "Ensures stable growth is paid for; without it the terminal value would assume growth with no investment."],
+         ["Beta moving to 1", "Mature firms look like the average firm, whose beta is 1."],
+         ["Ten-year horizon", "Long enough for projects already sold to be completed and for new malls to fill up."]])
+
+
+def X15():
+    fig("flow_dcf", "From revenue to value per share", "each year's cash is discounted; the terminal value and the bridge items turn the operating value into equity per share.", 13)
+    eq(r"DF_t^{mid} = \frac{1}{\prod_{k=1}^{t-1}(1+WACC_k)\,(1+WACC_t)^{0.5}}")
+    eq(r"\text{Operating value} = \sum_{t=1}^{10} FCFF_t\,DF_t^{mid} + TV_{10}\,DF_{10}^{end}")
+    eq(r"\text{Equity} = \text{Operating value} + \text{Cash} + \text{JV} - \text{Debt} - \text{Minority}, \qquad \text{Value per share} = \frac{\text{Equity}}{\text{Shares}}")
+    eq(rf"\text{{DLF: }} \frac{{{N['DLF']['DCF']['Equity value to owners']:,.0f}}}{{{N['DLF']['DCF']['Shares outstanding (crore)']:.1f}}} = ₹{vA['DLF']:,.0f}")
+    eq(r"\text{Reverse DCF: find } g^{*} \text{ such that } \text{Value per share}(g^{*}) = \text{Price}")
+    why([["FCFF rather than dividends or earnings", "Dividends are a small, managed fraction of value here; earnings are distorted by completion accounting. Free cash flow captures what the business can actually pay out."],
+         ["Mid-year discounting", "Cash arrives through the year, not on 31 March; year-end discounting would understate value slightly."],
+         ["A WACC that changes over time", "Risk falls as the firm matures, so the rate moves from today's WACC to the stable WACC between years 6 and 10."],
+         ["Reverse DCF", "Instead of arguing that the price is wrong, it shows exactly what the price assumes, which makes the debate concrete."],
+         ["Monte Carlo simulation", "One DCF gives one number; simulating 10,000 combinations of inputs shows how likely value is to exceed the price."]])
+
+
+def X16():
+    eq(r"\text{Value at peer P/E} = \text{Price}\times\frac{\text{Peer median P/E}}{\text{Company P/E}}")
+    eq(r"\text{DCCDL value} = \frac{\text{Rental EBITDA}\times(1+g)}{\text{Cap rate } (7.5\%)} - \text{Net debt}")
+    why([["Peer multiples as a cross-check", "They show what the market pays for similar firms today; but if the whole sector is expensive, peers cannot reveal it, so they get a smaller weight."],
+         ["Median and spread of peers", "One outlier peer would distort an average; the course's four-step process asks for the distribution, not one number."],
+         ["Rebuilding the brokers' asset-based method", "It explains why broker targets are higher than our DCF: lower required returns and value for land with no project planned."]])
+
+
+def X17():
+    fig("flow_event", "How an event study works", "the abnormal return isolates the effect of the news from the effect of the whole market moving.", 14)
+    eq(r"AR_t = R_t - (\hat\alpha + \hat\beta R_{m,t}), \qquad CAR = \sum_{t=-1}^{+1} AR_t, \qquad t = \frac{CAR}{\sigma_{AR}\sqrt{3}}")
+    eq(r"\text{Cost of a one-year delay} = V\times\frac{r}{1+r}")
+    why([["An event study", "To test whether a type of news matters to investors, separating it from market-wide moves; it is the standard method (MacKinlay, 1997)."],
+         ["A three-day window", "Captures news released after market hours or leaked a day early, without picking up unrelated news."],
+         ["Including failed developers", "Looking only at survivors overstates the sector's past returns (survivorship bias)."]])
+
+
+def X18():
+    fig("flow_triangulation", "How we combined the methods", "the DCF gets half the weight because only it can test whether the whole sector is overpriced.", 14)
+    eq(r"\text{Fair value} = 0.5\times\overline{DCF} + 0.25\times V_{P/E} + 0.25\times V_{NAV}")
+    eq(rf"\text{{Godrej: }} 0.5\times{FV['GPL']['dcf']:,.0f} + 0.25\times{FV['GPL']['pe']:,.0f} + 0.25\times{FV['GPL']['prac']:,.0f} = ₹{FV['GPL']['fv']:,.0f}")
+    why([["Combining three methods", "Each has a blind spot: the DCF depends on long-run assumptions, peers cannot see a sector-wide premium, the asset method depends on brokers' yields."],
+         ["Half on the DCF", "It is the only method that values cash, so it is the only one that can say the whole sector is expensive."],
+         ["Rating bands (Hold within 15%, Reduce 15–50%, Sell over 50%)", "Valuation is uncertain; a band avoids treating small differences as signals."]])
+
+
+EXTRAS.update({4: X4, 6: X6, 7: X7, 9: X9, 10: X10, 11: X11, 12: X12, 13: X13, 14: X14, 15: X15, 16: X16, 17: X17, 18: X18})
+
 H1("Part 2. Slide by slide")
 
 slide_block(1, "Paying for the Future (title)",
@@ -622,6 +854,8 @@ for c in CO:
 
 # =====================================================================================================
 H1("Part 5. The 12 hypotheses, in full")
+fig("mind_hypotheses", "All 12 hypotheses and their results", "ten supported, one weak (interest rates), one rejected (shares following house prices).", 15)
+eq(r"\rho_{X,Y} = \frac{\operatorname{Cov}(X,Y)}{\sigma_X\,\sigma_Y}", "Correlation, used to test hypothesis 5: +1 = move together, 0 = no link, −1 = opposite.")
 HYP = [
     ("1. Share prices assume more growth than a normal long-run rate", "Supported",
      "If prices were based on reasonable assumptions, the growth they imply would be close to the economy's long-run rate.",
@@ -691,4 +925,5 @@ QA = [
 for q, a in QA:
     para(a, bold_lead="Q: " + q)
 
-doc.save(OUT); print("saved", OUT)
+finalize_equations()
+doc.save(OUT); print("saved", OUT, "equations", len(EQS), "diagrams", _FIG[0])
