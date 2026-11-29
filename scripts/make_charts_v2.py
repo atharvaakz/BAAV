@@ -29,11 +29,11 @@ for k, col, lab in [("DLF", C["DLF"], "DLF"), ("GODREJPROP", C["GPL"], "Godrej P
     dd = px[k].loc["2007-01-31":] / px[k].loc["2007-01-31":].cummax() - 1
     if k != "NIFTY50":
         a2.plot(dd.index, dd, color=col, lw=1.4)
-a1.set_yscale("log"); a1.set_title("Total-return index (Jul-2010 = 100, log scale)"); a1.legend(frameon=False, fontsize=8, ncol=2, loc="upper left")
+a1.set_yscale("log"); a1.set_title("Value of ₹100 invested in July 2010, dividends included (log scale)"); a1.legend(frameon=False, fontsize=8, ncol=2, loc="upper left")
 for x, t in [("2013-08-31", "Taper\ntantrum"), ("2016-11-30", "Demonetisation\n+ RERA"), ("2020-03-31", "COVID"), ("2008-10-31", "")]:
     if pd.Timestamp(x) >= pd.Timestamp(start):
         a1.axvline(pd.Timestamp(x), color=MUTE, lw=0.7, ls=":"); a1.text(pd.Timestamp(x), a1.get_ylim()[0] * 1.08, t, fontsize=7.5, color=MUTE, ha="center", va="bottom")
-a2.set_title("Drawdown from previous peak (since 2007)"); a2.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+a2.set_title("How far each share is below its previous high (since 2007)"); a2.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
 fig.tight_layout(); save(fig, "long_cycle")
 
 # 2. rolling beta
@@ -60,13 +60,15 @@ save(fig, "rate_factor")
 # 4. housing cycle
 hc = pd.read_csv(V2 / "housing_cycle.csv", index_col=0, parse_dates=True)
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 3.2))
-a1.plot(hc.index, hc["nominal_idx"] / hc["nominal_idx"].iloc[0] * 100, color=C["DLF"], lw=2, label="Nominal")
-a1.plot(hc.index, hc["real_idx"] / hc["real_idx"].iloc[0] * 100, color=C["GPL"], lw=2, label="Real (CPI-deflated)")
-a1.set_title("BIS India house prices (2009 Q1 = 100)"); a1.legend(frameon=False, fontsize=8)
-a2.plot(hc.index, hc["nominal_yoy"], color=C["DLF"], lw=1.8, label="House prices YoY")
-a2.plot(hc.index, hc["realty_idx_yoy"], color=C["IDX"], lw=1.4, label="Nifty Realty YoY")
-a2.axhline(0, color=INK, lw=0.7); a2.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
-a2.set_title("Stocks swing ±60%; house prices move a few points"); a2.legend(frameon=False, fontsize=8)
+a1.plot(hc.index, hc["nominal_idx"] / hc["nominal_idx"].iloc[0] * 100, color=INK, lw=2, label="In rupees")
+a1.plot(hc.index, hc["real_idx"] / hc["real_idx"].iloc[0] * 100, color="#8E9AAF", lw=2, label="After inflation")
+a1.set_title("House prices in India (BIS index, 2009 = 100)"); a1.legend(frameon=False, fontsize=8.5)
+a2.plot(hc.index, hc["realty_idx_yoy"], color="#D9481C", lw=1.6, label="Real-estate shares (Nifty Realty)")
+a2.plot(hc.index, hc["nominal_yoy"], color=INK, lw=2.2, label="House prices (BIS)")
+a2.axhline(0, color=MUTE, lw=0.7); a2.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+_rho = N["Housing"]["Correlation: realty YoY vs house-price YoY (same quarter)"]
+a2.text(0.99, 0.97, f"correlation = {_rho:.2f}", transform=a2.transAxes, ha="right", va="top", fontsize=9.5, color=INK, fontweight="semibold")
+a2.set_title("Change over the past year: shares vs house prices"); a2.legend(frameon=False, fontsize=8.5, loc="upper left")
 fig.tight_layout(); save(fig, "housing")
 
 # 5. lens comparison + implied
@@ -92,10 +94,11 @@ fig, ax = plt.subplots(figsize=(7, 3))
 ax.bar([NM[c] for c in cos], [imp[c]["terminal_g"] for c in cos], color=[C[c] for c in cos])
 for i, c in enumerate(cos):
     ax.text(i, imp[c]["terminal_g"] + 0.003, f"{imp[c]['terminal_g']:.1%}", ha="center", fontsize=9)
-ax.axhline(N["Inputs"]["Terminal growth rate (nominal, Rs)"], color=INK, ls=":", lw=1); ax.text(-0.38, 0.059, "what we allow: 5.5%", ha="left", fontsize=9, color=INK, bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
-ax.axhline(0.105, color=MUTE, ls="--", lw=1); ax.text(-0.38, 0.109, "India's nominal GDP growth ≈ 10–11%", ha="left", fontsize=9, color=INK, bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
+ax.axhline(N["Inputs"]["Terminal growth rate (nominal, Rs)"], color=INK, ls=":", lw=1.2); ax.text(2.48, 0.055, "our base case:\n5.5% for ever", ha="left", va="center", fontsize=9, color=INK)
+ax.axhline(0.105, color=MUTE, ls="--", lw=1); ax.text(2.48, 0.105, "India's GDP growth\nin rupees ≈ 10–11%", ha="left", va="center", fontsize=9, color=MUTE)
+ax.set_xlim(-0.5, 3.25)
 ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0)); ax.set_ylim(0, 0.15)
-ax.set_title("Growth for ever that today's share price requires")
+ax.set_title("Growth for ever that today's price needs (other DCF inputs held fixed)")
 save(fig, "implied_growth")
 
 # 7. cap rates
@@ -123,23 +126,23 @@ print("v2 charts done")
 # 9. DLF NAV bridge and Phoenix NAV vs price
 nav = N["NAV"]
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.5, 3.6), gridspec_kw={"width_ratios": [1.4, 1]})
-parts = [("DCCDL stake\n(7.5% cap)", nav["dccdl_stake"]), ("5-yr pipeline\nmargin (PV)", nav["dlf_res_pv"]), ("Net cash", nav["dlf_netcash"]),
-         ("Residual land bank\n(implied by price)", nav["dlf_land"])]
+parts = [("Office arm DCCDL\n(DLF's 66.7%)", nav["dccdl_stake"]), ("Profit on homes\nsold in next 5 yrs", nav["dlf_res_pv"]), ("Net cash", nav["dlf_netcash"]),
+         ("What is left:\nother land", nav["dlf_land"])]
 cum = 0
 for i, (lab, v) in enumerate(parts):
     col = "#D9481C" if i == 3 else C["DLF"]
     a1.bar(i, v, bottom=cum, color=col, alpha=0.9 if i < 3 else 0.6); a1.text(i, cum + v / 2, f"₹{v/1000:,.0f}k cr", ha="center", va="center", fontsize=8.5, color="white")
     cum += v
 a1.bar(4, nav["dlf_mcap"], color=INK); a1.text(4, nav["dlf_mcap"] / 2, f"₹{nav['dlf_mcap']/1000:,.0f}k cr", ha="center", va="center", fontsize=8.5, color="white")
-a1.set_xticks(range(5)); a1.set_xticklabels([p[0] for p in parts] + ["Market cap"], fontsize=8)
+a1.set_xticks(range(5)); a1.set_xticklabels([p[0] for p in parts] + ["Market value\nof DLF"], fontsize=8)
 a1.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v/1000:,.0f}k"))
-a1.set_title(f"DLF: {nav['dlf_land']/nav['dlf_mcap']:.0%} of market value is land beyond the visible pipeline")
-labs_ = ["Our SOTP NAV", "ICICI Sec NAV", "Broker median target", "Market price"]
+a1.set_title(f"DLF (₹ crore): {nav['dlf_land']/nav['dlf_mcap']:.0%} of market value is land with no project planned")
+labs_ = ["Our asset\nvalue", "ICICI Securities\nasset value", "Broker target\n(median)", "Share\nprice"]
 vals_ = [nav["pml_nav_ps"], 1287, 2200, N["PML"]["DCF"]["Current market price (Rs)"]]
 a2.bar(labs_, vals_, color=["#8E9AAF", "#C9CDD2", "#D9481C", INK])
 for i, v in enumerate(vals_):
     a2.text(i, v + 30, f"₹{v:,.0f}", ha="center", fontsize=8.5)
-a2.tick_params(axis="x", labelsize=8); a2.set_title("Phoenix: NAV vs what investors pay")
+a2.tick_params(axis="x", labelsize=8); a2.set_title("Phoenix (₹ per share): asset value vs price")
 fig.tight_layout(); save(fig, "nav_bridge")
 
 # 10. our values vs broker targets vs price
@@ -181,22 +184,22 @@ for j, (s, col, nm) in enumerate([("DLF", C["DLF"], "DLF"), ("GPL", C["GPL"], "G
         if abs(ti) >= 1.96:
             ax.text(xi + (j - 1) * w, vi + (0.6 if vi >= 0 else -1.6), "*", ha="center", fontsize=11, color=INK)
 ax.axhline(0, color=MUTE, lw=0.8); ax.set_xticks(x); ax.set_xticklabels(lab, fontsize=7, rotation=0)
-ax.set_ylabel("3-day abnormal return, %"); ax.legend(frameon=False, fontsize=8, ncol=3, loc="upper right")
-ax.set_title("Shocks hit hard but briefly: 3-day abnormal returns around macro, regulatory and REIT events (* |t| ≥ 1.96)")
+ax.set_ylabel("extra move over 3 days, %"); ax.legend(frameon=False, fontsize=8, ncol=3, loc="upper right")
+ax.set_title("Share-price move over 3 days beyond what the market explains, around 17 events   (* = statistically significant)")
 save(fig, "event_macro")
 
 sv = pd.read_csv(V2 / "survivorship_index.csv", index_col=0, parse_dates=True)
 ry = pd.read_csv(V2 / "reit_yields.csv", index_col=0, parse_dates=True)
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 3.3))
-for k, col in [("Survivors (EW)", C["DLF"]), ("Failed / stressed (EW)", C["PML"]), ("All developers (EW)", C["IDX"])]:
-    a1.plot(sv.index, sv[k] * 100, color=col, lw=2 if "All" not in k else 1.3, ls="-" if "All" not in k else "--", label=k)
-a1.set_yscale("log"); a1.set_title("Survivorship: today's names vs the developers that failed (Jan-2008 = 100)", fontsize=9.5)
+for k, col, nm_ in [("Survivors (EW)", C["DLF"], "Developers still standing"), ("Failed / stressed (EW)", "#D9481C", "Developers that failed"), ("All developers (EW)", C["IDX"], "All developers")]:
+    a1.plot(sv.index, sv[k] * 100, color=col, lw=2 if "All" not in k else 1.3, ls="-" if "All" not in k else "--", label=nm_)
+a1.set_yscale("log"); a1.set_title("₹100 invested in Jan 2008: survivors vs failed developers (log scale)", fontsize=9.5)
 a1.legend(frameon=False, fontsize=7.5, loc="lower left")
 for k, col in [("EMBASSY", C["DLF"]), ("MINDSPACE", C["IDX"]), ("BIRET", C["GPL"]), ("NEXUS", C["PML"])]:
     if k in ry:
         a2.plot(ry.index, ry[k] * 100, color=col, lw=1.4, label=k.title() if k != "BIRET" else "Brookfield")
 a2.plot(ry.index, ry["gsec"] * 100, color=INK, lw=1.8, ls="--", label="10-yr G-Sec")
-a2.set_title("REIT distribution yields vs the G-Sec, %", fontsize=9.5); a2.legend(frameon=False, fontsize=7.5, ncol=2, loc="upper left")
+a2.set_title("Yield paid by listed REITs vs the 10-year government bond, %", fontsize=9.5); a2.legend(frameon=False, fontsize=7.5, ncol=2, loc="upper left")
 save(fig, "survivors_reit")
 
 # ---------------------------------------------------------------- v5: industry cycle and company vs industry
@@ -212,14 +215,14 @@ uns = [(i, IND.RESI[y][2]) for i, y in enumerate(yrs) if IND.RESI[y][2] is not N
 a1b = a1.twinx(); a1b.plot([u[0] for u in uns], [u[1] for u in uns], "o-", color=C["PML"], lw=1.6, label="Unsold stock (rhs)")
 a1b.set_ylim(0, 9); a1b.spines["right"].set_visible(True); a1b.grid(False); a1b.tick_params(labelsize=8)
 a1.set_ylim(0, 6.6); a1.set_xticks(x); a1.set_xticklabels(["'" + str(y)[2:] for y in yrs], fontsize=8); a1.set_ylabel("lakh units")
-a1.set_title("Top-7-city housing: sales, launches and unsold stock (ANAROCK)", fontsize=9.5)
+a1.set_title("Top 7 cities (ANAROCK): sales, launches, unsold stock", fontsize=9.5)
 h1, l1 = a1.get_legend_handles_labels(); h2, l2 = a1b.get_legend_handles_labels(); a1.legend(h1 + h2, l1 + l2, frameon=False, fontsize=7.5, loc="upper left", ncol=3)
 labs = ["Industry\nsales value", "DLF\nbookings", "Godrej\nbookings"]
 vals = [IND.RESI_VALUE[2025] / IND.RESI_VALUE[2024] - 1, IND.BOOKINGS["DLF"]["FY26"] / IND.BOOKINGS["DLF"]["FY25"] - 1, IND.BOOKINGS["GPL"]["FY26"] / IND.BOOKINGS["GPL"]["FY25"] - 1]
 a2.bar(labs, [v * 100 for v in vals], color=[C["IDX"], C["DLF"], C["GPL"]], width=0.55)
 for i, v in enumerate(vals):
     a2.text(i, v * 100 + 0.6 if v >= 0 else 0.6, f"{v:+.0%}", ha="center", fontsize=9, color=INK)
-a2.axhline(0, color=MUTE, lw=0.8); a2.set_ylabel("growth, %"); a2.set_title("Latest year: growth vs the market (FY26 vs CY25)", fontsize=9.5)
+a2.axhline(0, color=MUTE, lw=0.8); a2.set_ylabel("growth, %"); a2.set_title("Latest year growth", fontsize=9.5)
 save(fig, "industry_cycle")
 
 # ---------------------------------------------------------------- v6: conclusion chart — every method as % of price
@@ -227,7 +230,7 @@ RVc = {r[0]: r for r in N["RelVal"]}; medc = N["RelStats"]["Median"]
 NMc = {"DLF": "DLF Ltd", "GPL": "Godrej Properties", "PML": "Phoenix Mills"}
 BKc = {r[0]: r[1] for r in N["Brokers"] if r[0] in NMc.values()}
 navc = {"DLF": N["NAV"]["dlf_nav_ps"], "GPL": N["NAV"]["gpl_emb_ps"], "PML": N["NAV"]["pml_nav_ps"]}
-methods = ["DCF\n(base case)", "DCF\n(industry beta)", "Peer-median\nP/E", "Practitioner\nNAV", "Broker\nmedian"]
+methods = ["Our DCF\n(our beta)", "Our DCF\n(industry beta)", "Value at peer\nmedian P/E", "Brokers' asset\nmethod (our rebuild)", "Broker target\nprices (median)"]
 fig, ax = plt.subplots(figsize=(11, 4.2))
 x = np.arange(len(methods)); w = 0.26
 for j, (c, col, nm) in enumerate([("DLF", C["DLF"], "DLF"), ("GPL", C["GPL"], "Godrej"), ("PML", C["PML"], "Phoenix")]):
@@ -242,3 +245,56 @@ ax.set_xticks(x); ax.set_xticklabels(methods, fontsize=10); ax.set_ylabel("value
 ax.legend(frameon=False, fontsize=9, ncol=3, loc="upper left")
 ax.set_title("Each method's value as a percentage of today's share price", fontsize=11)
 save(fig, "conclusion_methods")
+
+
+# ---------------------------------------------------------------- v7: Monte Carlo redrawn in the deck palette, plain labels
+MCD = ROOT / "data/processed"
+_mcdir = next((d for d in [MCD, MCD / "v2"] if (d / "mc_DLF_A.npy").exists()), None)
+if _mcdir is not None:
+    fig, axs = plt.subplots(1, 3, figsize=(12, 3.3))
+    for ax, co in zip(axs, ["DLF", "GPL", "PML"]):
+        price_ = N[co]["DCF"]["Current market price (Rs)"]
+        for lens, alpha, lab_ in [("A", 0.9, "With our beta"), ("B", 0.4, "With the industry beta")]:
+            v = np.load(_mcdir / f"mc_{co}_{lens}.npy"); hi = np.percentile(v, 99)
+            ax.hist(v[v <= hi], bins=60, color=C[co] if co != "PML" else "#5E6B80", alpha=alpha, label=lab_)
+        ax.axvline(price_, color=INK, ls="--", lw=1.4); ax.text(price_, ax.get_ylim()[1] * 0.95, f" share price\n ₹{price_:,.0f}", fontsize=8.5, va="top")
+        pa, pb = N["MC"][co]["A"]["prob_above_price"], N["MC"][co]["B"]["prob_above_price"]
+        ax.set_title(f"{NM[co]}: value above price in {pa:.0%} / {pb:.0%} of runs", fontsize=10)
+        ax.set_yticks([]); ax.grid(axis="y", visible=False); ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda x, _: f"₹{x:,.0f}"))
+        ax.set_xlim(right=max(ax.get_xlim()[1], price_ * 1.18)); ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(5))
+    axs[0].legend(frameon=False, fontsize=8, loc="center right")
+    fig.tight_layout(); save(fig, "monte_carlo")
+
+# ---------------------------------------------------------------- v8: real estate vs other Indian sectors (Damodaran, Jan 2026)
+_DD = ROOT / "data/raw/damodaran"
+_pe = pd.read_excel(_DD / "peIndia.xls", sheet_name="Industry Averages", header=7).set_index("Industry Name")
+_fg = pd.read_excel(_DD / "fundgrEBIndia.xls", sheet_name="Industry Averages", header=7).set_index("Industry Name")
+_wc = pd.read_excel(_DD / "waccIndia.xls", sheet_name="Industry Averages", header=18).set_index("Industry Name")
+sec = pd.DataFrame({"n": _pe["Number of firms"], "pe": _pe["Aggregate Mkt Cap/ Net Income (all firms)"], "roc": _fg["ROC"], "wacc": _wc.iloc[:, -1]}).dropna()
+sec = sec[(sec.n >= 15) & ~sec.index.str.startswith("Total")]
+sec["spread"] = sec.roc - sec.wacc
+mkt_pe = float(_pe.loc["Total Market", "Aggregate Mkt Cap/ Net Income (all firms)"])
+sec.to_csv(V2 / "sector_compare.csv")
+fig, ax = plt.subplots(figsize=(10, 4.2))
+plot = sec[(sec.pe < 200) & (sec.spread.between(-0.15, 0.3))]
+re_ = plot.index.str.startswith("Real Estate")
+ax.scatter(plot.spread[~re_] * 100, plot.pe[~re_], s=34, color="#C3C7CC", zorder=2, label="Other Indian sectors (Damodaran, Jan 2026)")
+ax.scatter(plot.spread[re_] * 100, plot.pe[re_], s=60, color="#D9481C", zorder=3, label="Real-estate sectors")
+for nm, r in plot[re_].iterrows():
+    ax.annotate(nm.replace("Real Estate ", "Real estate "), (r.spread * 100, r.pe), xytext=(6, 4), textcoords="offset points", fontsize=8, color="#D9481C")
+for nm, r in plot.loc[[k for k in ["Computer Services", "Household Products", "Hospitals/Healthcare Facilities", "Drugs (Pharmaceutical)", "Power", "Electrical Equipment"] if k in plot.index]].iterrows():
+    ax.annotate(nm.split(" (")[0].split("/")[0], (r.spread * 100, r.pe), xytext=(5, -9), textcoords="offset points", fontsize=7.5, color=MUTE)
+RVc2 = {r[0]: r for r in N["RelVal"]}
+for c, nm_ in [("DLF", "DLF Ltd"), ("GPL", "Godrej Properties"), ("PML", "Phoenix Mills")]:
+    roic = N[c]["ROIC = NOPAT / avg invested capital"][3]; wacc_ = N[c]["W WACC"]; pe_ = RVc2[nm_][12]
+    ax.scatter((roic - wacc_) * 100, pe_, s=70, marker="D", color=C[c] if c != "PML" else "#5E6B80", zorder=4)
+    ax.annotate(nm_.split(" ")[0], ((roic - wacc_) * 100, pe_), xytext=(6, -3), textcoords="offset points", fontsize=8.5, color=INK, fontweight="semibold")
+ax.axvline(0, color=INK, lw=0.9); ax.axhline(mkt_pe, color=INK, lw=0.9, ls="--")
+ax.text(ax.get_xlim()[1], mkt_pe, f" whole market P/E {mkt_pe:.0f}", va="bottom", ha="right", fontsize=8.5, color=INK)
+ax.text(0.3, ax.get_ylim()[1] * 0.97, "earns more than its cost of capital →", fontsize=8.5, color=INK, va="top")
+ax.text(-0.3, ax.get_ylim()[1] * 0.97, "← earns less", fontsize=8.5, color=INK, va="top", ha="right")
+ax.set_xlabel("return on capital minus cost of capital, percentage points"); ax.set_ylabel("price ÷ earnings (P/E)")
+ax.legend(frameon=False, fontsize=8, loc="center right")
+ax.set_title("Indian sectors: what investors pay (P/E) vs what the business earns above its cost of capital")
+save(fig, "sector_compare")
+print("sector chart done", round(mkt_pe, 1))

@@ -244,8 +244,8 @@ for co, tk in [("DLF", "DLF"), ("GPL", "GODREJPROP"), ("PML", "PHOENIXLTD")]:
     jv = ws.cell(rr + 1, 6).value
     ni_mi = float(t.loc["NetIncomeInclMI", "2026"])
     ni = float(t.loc["NetIncome", "2026"])
-    mix[co] = {"Core operations (NOPAT)": nopat, "JV / associate share": jv,
-               "Treasury, exceptional & financing (net, after tax)": ni_mi - nopat - jv, "Minority share": -(ni_mi - ni)}
+    mix[co] = {"Core business profit after tax": nopat, "Share of joint ventures (DLF: DCCDL offices)": jv,
+               "Interest earned, one-offs and finance costs (net)": ni_mi - nopat - jv, "Minority shareholders' share": -(ni_mi - ni)}
 fig, ax = plt.subplots(figsize=(8, 3.2))
 cols_ = ["#1F3A5F", "#8E9AAF", "#D9481C", "#C9CDD2"]
 for i, co in enumerate(cos):
@@ -256,10 +256,10 @@ for i, co in enumerate(cos):
         else:
             ax.barh(i, v, left=neg, color=cc, label=k if i == 0 else None); neg += v
     total = sum(mix[co].values())
-    ax.plot(total, i, marker="D", color=INK, ms=6); ax.text(pos + 60, i, f"PAT to owners ₹{total:,.0f} cr", va="center", fontsize=8.5)
+    ax.plot(total, i, marker="D", color=INK, ms=6); ax.text(pos + 60, i, f"reported profit ₹{total:,.0f} cr", va="center", fontsize=8.5)
 ax.set_yticks(range(3)); ax.set_yticklabels([NM[c] for c in cos]); ax.invert_yaxis()
 ax.axvline(0, color=MUTE, lw=0.8); ax.set_xlabel("₹ crore, FY26")
 ax.legend(frameon=False, fontsize=7.5, loc="lower center", bbox_to_anchor=(0.5, -0.55), ncol=2)
-ax.set_title("What FY26 profit is actually made of"); ax.set_xlim(min(-600, ax.get_xlim()[0]), ax.get_xlim()[1] * 1.35)
+ax.set_title("Where FY26 reported profit came from (₹ crore)"); ax.set_xlim(min(-600, ax.get_xlim()[0]), ax.get_xlim()[1] * 1.35)
 save(fig, "profit_mix")
 print("profit mix", {k: {a: round(b) for a, b in v.items()} for k, v in mix.items()})

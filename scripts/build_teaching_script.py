@@ -180,7 +180,7 @@ para("Saatvik Nagpal · Atharavaa Khanzode. Prices as of 30 October 2026.", colo
 para("This document explains our presentation from first principles. It is written for someone who has never studied finance; no term is assumed: Part 0 explains every one. "
      "It goes slide by slide: what is on the slide, what it means, how we arrived at it (including the things we tried first that did not work), "
      "and the questions we expect. Part 1 teaches the few ideas everything else rests on. Parts 3–6 collect every assumption, every calculation, "
-     "every hypothesis and a bank of likely questions. All numbers come from our Excel model.")
+     "every hypothesis and a bank of likely questions.")
 
 
 H1("Part 0. Every term used, explained from scratch")
@@ -239,7 +239,7 @@ GL = [
  ("Stable growth rate", "The constant growth assumed for ever after year 10. It must not exceed the economy's long-run growth; the risk-free rate is a practical upper limit.", "5.5%."),
  ("Return on new capital in the stable phase", "The return the company earns on new investment once mature. Competition pushes it towards the cost of capital.", "15%, so stable reinvestment = 5.5% ÷ 15% = 36.7%."),
  ("Mid-year discounting", "Cash arrives through the year, not all on 31 March, so each year's cash is treated as arriving in the middle of the year.", "Slightly raises present values compared with year-end timing."),
- ("Enterprise value vs equity value", "Enterprise value is the value of the whole business (to lenders and shareholders). Equity value = enterprise value + cash − debt − minority interest.", "Our DCF bridge on slide 15."),
+ ("Enterprise value vs equity value", "Enterprise value is the value of the whole business (to lenders and shareholders). Equity value = enterprise value + cash − debt − minority interest.", "Our DCF bridge on slide 17."),
  ("Reverse DCF", "Running the DCF backwards: fixing the value at today's share price and solving for the assumption (e.g. growth) that would make it true.", "Showed prices need 9–12% growth for ever."),
  ("Sensitivity analysis", "Changing one or two assumptions at a time to see how value responds.", "Appendix table on stable growth and stable cost of capital."),
  ("Monte Carlo simulation", "Running the model thousands of times with assumptions drawn at random from sensible ranges, to see the spread of possible values.", "10,000 runs; value beats price about 10% of the time for Godrej."),
@@ -515,7 +515,7 @@ def X18():
          ["Rating bands (Hold within 15%, Reduce 15–50%, Sell over 50%)", "Valuation is uncertain; a band avoids treating small differences as signals."]])
 
 
-EXTRAS.update({4: X4, 6: X6, 7: X7, 9: X9, 10: X10, 11: X11, 12: X12, 13: X13, 14: X14, 15: X15, 16: X16, 17: X17, 18: X18})
+EXTRAS.update({4: X4, 6: X6, 8: X7, 11: X9, 12: X10, 13: X11, 14: X12, 15: X13, 16: X14, 17: X15, 19: X16, 20: X17, 21: X18})
 
 H1("Part 2. Slide by slide")
 
@@ -534,7 +534,7 @@ slide_block(2, "The question we set out to answer",
     ["Background: real estate is one of India's biggest sectors; one company per business model.",
      f"The puzzle: shares trade at {pe['DLF']:.0f}, {pe['GPL']:.0f} and {pe['PML']:.0f} times earnings; developers book revenue only when a project is finished, so profits lag sales by 3–4 years; so ratios can mislead.",
      "Our question: can the cash these businesses will earn justify today's prices? If not, what must an investor believe?",
-     f"Our short answer: prices only make sense if all three grow about {min(imp[c]['terminal_g'] for c in CO):.0%}–{max(imp[c]['terminal_g'] for c in CO):.0%} a year for ever; Godrej is closest to fair value; Phoenix is the most expensive."],
+     f"Our short answer: holding our other DCF assumptions fixed, the prices imply roughly {min(imp[c]['terminal_g'] for c in CO):.0%}–{max(imp[c]['terminal_g'] for c in CO):.0%} growth a year for ever; 5.5% is our base-case assumption; Godrej is closest to fair value; Phoenix is the most expensive."],
     ["This slide follows a structure we learned for presentations: background, the puzzle, the question, and the answer up front. "
      "The puzzle is that the usual quick measure, P/E, looks very high, but for developers profit is distorted by when revenue is recorded (Part 1.3). "
      "So we could not answer the question with ratios alone; we needed to value the cash."],
@@ -561,7 +561,8 @@ slide_block(4, "What drives the value of a property company: the map",
 
 slide_block(5, "Each input, how we measured it, and how it moves equity value",
     ["Table with four columns: input, what it is, how we used it, effect on equity value.",
-     f"Land bank: shown at old cost; DLF's book cost about ₹{NAV['dlf_book_psf']:,.0f} per sq ft vs about ₹{NAV['dlf_psf']:,.0f} implied by the share price; more cheap land means more future projects.",
+     f"Land bank: shown at old cost. DLF's market value minus its office stake, the profit on five years of home sales and its net cash leaves what the price pays for its other land: about ₹{NAV['dlf_psf']:,.0f} per sq ft, against ₹{NAV['dlf_book_psf']:,.0f} in the books.",
+     "Tag: hypothesis 7 (book value understates real capital) supported.",
      "Pre-sales and advances: buyers pay before completion; used to forecast revenue; reduce the capital a developer must invest, so free cash rises.",
      "Rental assets: offices and malls; rent growth forecast; yield compared with REITs and bonds; steady rent growth raises value and lowers risk.",
      f"Cost of capital: built from bond yield, beta and risk premium ({pc(D['W WACC'])} DLF, {pc(G['W WACC'])} Godrej, {pc(P['W WACC'])} Phoenix); higher rate, lower value.",
@@ -580,12 +581,18 @@ slide_block(6, "How we went about it: six steps",
      "4 Set the discount rate: beta, risk-free rate, equity risk premium, cost of debt, WACC.",
      "5 Value the companies: DCF, peers, the brokers' asset-based method.",
      "6 Test against history: reactions to past events; developers that failed.",
-     "Before starting we wrote 12 hypotheses; every number comes from one Excel model with live formulas."],
+     "Before starting we wrote 12 hypotheses (next slide); a red tag in the corner of later slides shows when one is tested."],
     ["The six steps follow the order of the course modules, from strategy analysis to valuation. Writing hypotheses first forced us to test ideas instead of collecting facts that agree with us; the final slides show which ones held."])
 
-slide_block(7, "Step 1: how each company makes money, and how strong its position is",
+slide_block(7, "Before we started: the 12 hypotheses we set out to test",
+    ["Table: the 12 hypotheses in one line each, and the slide where each is tested (5, 10, 13, 14, 15, 17, 18, 19)."],
+    ["A hypothesis is a statement we expect to be true and that data could prove false. Writing them before looking at the results stops us reading the evidence to fit a story we already like. "
+     "Showing them here, at the start, tells the audience what to listen for. As each one is tested, a small red tag at the bottom right of that slide gives the verdict, and the two results slides near the end collect them all."],
+    qa=[("Why write hypotheses at all?", "So the analysis can reject ideas. Without them it is easy to collect only the facts that agree with you. One of ours (shares follow house prices) was rejected and one (interest rates hurt developers) had only weak support.")])
+
+slide_block(8, "Step 1: how each company makes money, and how strong its position is",
     ["Porter's five forces: new entrants low–medium (land, approvals and trust are hard to get); supplier power high (owners of good land); buyer power medium; substitutes medium (renting, REITs, online shopping); rivalry high but easing.",
-     "BCG matrix and value chain: DLF luxury homes star (land bank and pre-sales); DLF offices cash cow (location, leasing); Godrej core cities star (brand, fast launches); Godrej new cities question mark (buying land); Phoenix malls cash cow (tenant choice, upkeep).",
+     "BCG matrix, drawn as a chart: vertical axis = market growth, horizontal axis = relative market share (high on the left, as in the classic chart). Stars (top left): DLF luxury homes, Godrej core cities. Question mark (top right): Godrej new cities. Cash cows (bottom left): DLF offices (DCCDL), Phoenix malls. No business is a dog. Placement is our judgement from ANAROCK market growth, bookings and market share.",
      "Bullets: after RERA buyers prefer trusted brands; developers need little extra capital once land is bought, malls need a lot; this feeds the DCF: ₹2 of new revenue per ₹1 of capital for developers, ₹0.50 for Phoenix."],
     ["Porter's five forces asks how much profit an industry lets its firms keep, by looking at five pressures. In Indian real estate the scarce thing is good land and approvals, so landowners have power, and new firms find it hard to enter. "
      "The BCG matrix sorts each business by market growth and market share: a 'star' is high growth with a strong position; a 'cash cow' is a strong position in a slower market that throws off cash; a 'question mark' is growing but unproven. "
@@ -594,17 +601,29 @@ slide_block(7, "Step 1: how each company makes money, and how strong its positio
      "A mall must be built before it earns, so each rupee of capital supports only about fifty paise of revenue a year."],
     course_text := None)
 course("Module 2 (strategy analysis): five forces, generic strategies, BCG, value chain; and how strategy links to the financial forecast.")
+_HS_NEXT = True
 
-slide_block(8, "Step 1: a boom-and-bust sector; DLF is still below its 2008 peak",
-    ["Chart: share prices since 2007 (top) and the fall from each previous peak (bottom). What it shows: big crashes in 2008 and 2016–20; shares swing far more than house prices.",
-     f"Found: DLF has returned {pc(N['LongCycle']['DLF'][2])} a year since listing in 2007; Phoenix fell 90% in 2008; house prices grew {pc(HS['Real house-price CAGR'])} a year after inflation; share prices do not move with house prices (correlation {HS['Correlation: realty YoY vs house-price YoY (same quarter)']:.2f}).",
+slide_block(9, "Step 1: a boom-and-bust sector; DLF is still below its 2008 peak",
+    ["Chart: top, value of ₹100 invested in 2010 (log scale); bottom, how far each share is below its previous high. What it shows: crashes of 50–90% in 2008 and 2016–20; DLF is still below its 2008 high.",
+     f"Found: DLF has returned {pc(N['LongCycle']['DLF'][2])} a year since listing in 2007; Phoenix fell 90% in 2008; every stock has had several falls of 50% or more.",
      "Means: valuations must allow for the cycle; the last five years were a boom and flatter the sector."],
     ["We went back as far as the data allowed so that we did not judge the sector only on its recent boom. "
-     "Correlation measures how closely two series move together, from −1 to +1. A value close to zero, or negative, means share prices and house prices do not move together. "
-     "This rejected one of our hypotheses: we expected realty shares to follow house prices."],
+     "A log scale is used so that a doubling looks the same size whether it happens from 100 or from 1,000."],
     ["We first looked only at the last five years and the sector looked like a steady winner. Extending the data to 2007 changed our view completely, and is why we chose a cautious long-run growth rate."])
 
-slide_block(9, "Step 2: once we remove one-off and non-operating income, core profit looks very different",
+slide_block(10, "Step 1: real-estate shares do not follow house prices",
+    ["Chart, left: house prices in India since 2009 (BIS index), in rupees and after inflation. Right: change over the past year in house prices (black) and in the Nifty Realty share index (red), with the correlation printed.",
+     f"Found: house prices grew {pc(HS['Real house-price CAGR'])} a year after inflation; the correlation of yearly changes is {HS['Correlation: realty YoY vs house-price YoY (same quarter)']:.2f} over 60 quarters.",
+     "Tag: hypothesis 5 (real-estate shares follow house prices) rejected."],
+    ["The two lines we compare are the BIS residential property price index for India (published by the Bank for International Settlements from RBI data) and the Nifty Realty index of listed real-estate shares. "
+     "We compare yearly percentage changes in the same quarter, not price levels, because two series that both rise over time always look related in levels.",
+     "Correlation measures how closely two series move together, from −1 (opposite) through 0 (no link) to +1 (in step). Ours is close to zero and slightly negative. "
+     "House prices move a few percent a year; the share index swings from −50% to +140%. Shares react to interest rates, credit and sales news, not to the house-price index.",
+     "Caveats we accept: the BIS index is smoothed and covers a few cities, and overlapping yearly changes are not independent, so the honest wording is 'no evidence they move together', not 'they move in opposite directions'."],
+    qa=[("Which line is house prices?", "The black line on the right panel (and both lines on the left panel). The red line is the Nifty Realty share index."),
+        ("Is −0.25 significant?", "No. With 60 overlapping quarterly observations it is not statistically different from zero. That is why we say there is no evidence of a link, which is enough to reject the hypothesis that shares follow house prices.")])
+
+slide_block(11, "Step 2: once we remove one-off and non-operating income, core profit looks very different",
     ["Flow: reported profit → minus interest earned on cash → minus one-off gains → minus joint-venture share → core operating profit.",
      "Chart: what each company's FY26 profit is made of. What it shows: only Phoenix's profit comes mainly from its own operations.",
      f"Found: Godrej's core business made a loss in FY26; about {pc(D['JV/associate share of PAT'][3],0)} of DLF's profit is its share of DCCDL; Phoenix's profit is mostly operating.",
@@ -612,13 +631,13 @@ slide_block(9, "Step 2: once we remove one-off and non-operating income, core pr
     ["Recasting means rearranging the financial statements so that operating activities (the business itself) are separate from financing activities (cash, debt) and from investments in other companies. "
      f"Reported profit mixes all of these. Godrej's reported profit of about ₹1,850 crore came from interest on its cash, gains from selling stakes in projects, and accounting gains; its core operations lost {abs(G['RC Core operating EBIT'][3]):,.0f} crore before tax. "
      "For DLF, a large part of profit is its two-thirds share of DCCDL, the office joint venture; that share is reported as one line, not as revenue. "
-     "Because the DCF values the operating business, we strip these items out of operating profit and add back the joint venture and the cash separately at the end (slide 15)."],
+     "Because the DCF values the operating business, we strip these items out of operating profit and add back the joint venture and the cash separately at the end (slide 17)."],
     ["Our first DCF used reported operating profit including the joint-venture share. We then realised we were counting DCCDL twice, once inside profit and once as an investment. Separating them fixed that."],
     [("Why does capitalised interest matter?", "Under Ind AS 23, interest on loans used to build projects is added to the cost of inventory instead of being shown as an expense. So the income statement shows little interest, but the cash was paid. We used interest actually paid (from the cash flow statement) when judging credit risk.")])
 course("Module 4 (recasting the financial statements): operating vs financing items, net operating assets, NOPAT.")
 
 R = lambda c, k, i=3: N[c][k][i]
-slide_block(10, "Step 3: key ratios — similar returns on equity, earned in different ways",
+slide_block(12, "Step 3: key ratios — similar returns on equity, earned in different ways",
     ["Table for FY26 with 'what it tells us':",
      f"Return on equity {pc(R('DLF','Return on equity (avg)'))} / {pc(R('GPL','Return on equity (avg)'))} / {pc(R('PML','Return on equity (avg)'))} — all three earn 10–11%.",
      f"Net profit margin {pc(R('DLF','Net profit margin (owners)'),0)} / {pc(R('GPL','Net profit margin (owners)'),0)} / {pc(R('PML','Net profit margin (owners)'),0)}; asset turnover {R('DLF','Asset turnover (x)'):.2f}x / {R('GPL','Asset turnover (x)'):.2f}x / {R('PML','Asset turnover (x)'):.2f}x; equity multiplier {R('DLF','DP Equity multiplier',2):.2f}x / {R('GPL','DP Equity multiplier',2):.2f}x / {R('PML','DP Equity multiplier',2):.2f}x.",
@@ -637,9 +656,10 @@ slide_block(10, "Step 3: key ratios — similar returns on equity, earned in dif
 course("Module 5 (financial analysis): ratio analysis, DuPont (three-step and five-step), cash-flow analysis, EVA.")
 
 bu = N["BU"]
-slide_block(11, "Step 4: how we got beta — from 12 developers, unlevered, then relevered",
-    ["Table of 12 listed developers: regression beta against the Nifty 50, debt-to-equity, unlevered beta; median unlevered beta "
-     f"{N['BU_median']:.2f}.",
+slide_block(13, "Step 4: how we got beta, and why Phoenix is treated differently",
+    ["Flowchart: start with a regression of each stock's monthly return on the Nifty 50; then three lanes. Lane 1 (DLF and Godrej): remove each of 12 peers' debt, take the median "
+     f"({N['BU_median']:.2f}), add back the company's own debt. Lane 2 (Phoenix): own regression beta, Blume adjustment towards 1. Lane 3 (second version only): Damodaran's industry beta. Each step shows its formula. The 12-developer table is now Appendix 6.",
+     "Tags: hypothesis 2 (large developers riskier than the average real-estate firm) supported; hypothesis 3 (beta changes through the cycle) supported.",
      f"Found: bottom-up beta DLF {D['W Beta used']:.2f}, Godrej {G['W Beta used']:.2f}; Phoenix is a landlord so we used its own beta adjusted towards 1: {P['W Beta used']:.2f}; Damodaran's industry beta is lower ({IB['Unlevered beta, cash-corrected'][0]:.2f}) because small stocks trade rarely.",
      "Means: a median of many firms is more reliable than one noisy regression."],
     ["Step 1, regression beta. For each developer we took five years of monthly returns and regressed them on the Nifty 50's monthly returns. The slope is the beta. "
@@ -663,7 +683,7 @@ slide_block(11, "Step 4: how we got beta — from 12 developers, unlevered, then
 course("Module 6: regression beta, standard error and confidence interval, Blume adjustment, bottom-up beta (unlever, median, relever).")
 
 ke = lambda c: N[c]["W Cost of equity (CAPM)"]
-slide_block(12, "Step 4: from beta to the cost of capital (WACC)",
+slide_block(14, "Step 4: from beta to the cost of capital (WACC)",
     ["Flow: risk-free rate → plus beta × equity risk premium → cost of equity → with cost of debt after tax → weighted by market values → WACC.",
      f"Risk-free rate {pc(I['Rupee risk-free rate = G-Sec − default spread'],2)} = 10-year G-Sec {pc(I['India 10-yr G-Sec yield'],2)} minus India's default spread {pc(I['India sovereign default spread (Baa3)'],2)}.",
      f"Equity risk premium {pc(I['India total ERP = mature ERP + CRP'],2)} = mature market {pc(I['Mature market ERP'],2)} + India country risk {pc(I['India country risk premium (CRP)'],2)}.",
@@ -687,7 +707,7 @@ slide_block(12, "Step 4: from beta to the cost of capital (WACC)",
 course("Module 6: risk-free rate net of default spread, equity and country risk premium, synthetic rating for the cost of debt, WACC at market weights.")
 
 rir = lambda c: N[c]["Reinvestment rate = ΔNOA / NOPAT"][2]
-slide_block(13, "Step 5: how we estimated the growth rate",
+slide_block(15, "Step 5: how we estimated the growth rate",
     [f"Reinvestment rate FY26: DLF {pc(rir('DLF'),0)}, Godrej not meaningful (loss), Phoenix {pc(rir('PML'),0)}; ROIC {pc(R('DLF','ROIC = NOPAT / avg invested capital'))} / {pc(R('GPL','ROIC = NOPAT / avg invested capital'))} / {pc(R('PML','ROIC = NOPAT / avg invested capital'))}.",
      f"Textbook growth = reinvestment rate × ROIC: negative / negative / {pc(rir('PML') * R('PML','ROIC = NOPAT / avg invested capital'))}.",
      "Revenue growth used FY27→FY31: DLF " + ", ".join(pc(g, 0) for g in D["DCF growth"]) + "; Godrej " + ", ".join(pc(g, 0) for g in G["DCF growth"]) + "; Phoenix " + ", ".join(pc(g, 0) for g in P["DCF growth"]) + ".",
@@ -709,7 +729,7 @@ slide_block(13, "Step 5: how we estimated the growth rate",
      ("Is a 55% jump in one year realistic?", "For DLF yes, because the revenue is from homes already sold whose completion dates are known; recorded revenue is lumpy under completion accounting.")])
 course("Module 7: fundamental growth (reinvestment rate × return on capital) and its limits; sales-to-capital as the link between growth and reinvestment.")
 
-slide_block(14, "Step 5: reinvestment, return on capital and the stable phase",
+slide_block(16, "Step 5: reinvestment, return on capital and the stable phase",
     [f"Sales-to-capital {D['DCF s2c']:.1f} / {G['DCF s2c']:.1f} / {P['DCF s2c']:.1f}; target operating margin {pc(D['DCF margin'],0)} / {pc(G['DCF margin'],0)} / {pc(P['DCF margin'],0)}, reached by year 5.",
      f"ROIC year 1 → year 10: DLF {pc(D['DCF roic'][0],0)} → {pc(D['DCF roic'][-1],0)}; Godrej about 0% → {pc(G['DCF roic'][-1],0)}; Phoenix {pc(P['DCF roic'][0],0)} → {pc(P['DCF roic'][-1],0)}.",
      "Stable phase: growth 5.5% (not above the risk-free rate); return on new capital 15%; reinvestment rate 5.5% ÷ 15% = 36.7%; beta moves to 1.",
@@ -721,7 +741,7 @@ slide_block(14, "Step 5: reinvestment, return on capital and the stable phase",
      "Godrej's rises to about 16%, Phoenix's to about 16%.",
      "The stable phase has four rules we learned in the course. "
      "(1) Growth no higher than the economy; we use 5.5%, just under the risk-free rate. "
-     "(2) Growth must be paid for: reinvestment rate = growth ÷ return on new capital = 5.5% ÷ 15% = 36.7% of after-tax profit. This is why free cash flow in the terminal year drops (slide 15's table). "
+     "(2) Growth must be paid for: reinvestment rate = growth ÷ return on new capital = 5.5% ÷ 15% = 36.7% of after-tax profit. This is why free cash flow in the terminal year drops (slide 17's table). "
      "(3) The return on new capital (15%) should be close to the cost of capital in the long run, because competition removes excess returns. "
      "(4) Risk moves towards average, so beta moves to 1. Stable cost of equity = 5.51% + 1 × 7.08% = 12.59%. DLF's stable WACC is almost exactly that because it has no debt.",
      "Terminal value share. Half to four-fifths of the value comes after year 10. That is normal for growing companies, but it means the long-run assumptions matter most, which is why we show a sensitivity table in the appendix."],
@@ -729,32 +749,45 @@ slide_block(14, "Step 5: reinvestment, return on capital and the stable phase",
         ("Why does beta move to 1?", "A mature company is closer to the average firm in the market, whose beta is 1 by definition."),
         ("Why 15% return on new capital?", "A little above the stable cost of capital (11–13%), allowing these firms to keep a modest advantage from brand and land, but not the very high returns of their growth years.")])
 
-slide_block(15, "Step 5: our DCF values are well below the share prices",
+slide_block(17, "Step 5: our DCF values are well below the share prices",
     ["Bridge table (₹ crore): present value of free cash flow years 1–10; present value of terminal value; value of operating business; + cash; + joint ventures; − debt; − minority shareholders; = equity value; value per share; share price.",
      f"Value per share {rs(vA['DLF'])} / {rs(vA['GPL'])} / {rs(vA['PML'])} vs prices {rs(price['DLF'])} / {rs(price['GPL'])} / {rs(price['PML'])}.",
-     f"Chart: growth for ever that the share price needs: {pc(imp['DLF']['terminal_g'])} / {pc(imp['GPL']['terminal_g'])} / {pc(imp['PML']['terminal_g'])}, against the 5.5% we allow.",
+     f"Chart (reverse DCF): holding our other DCF inputs fixed, the prices imply growth for ever of {pc(imp['DLF']['terminal_g'])} / {pc(imp['GPL']['terminal_g'])} / {pc(imp['PML']['terminal_g'])}; our base case is 5.5%.",
+     "Formula on the slide: equity = sum of discounted free cash flow for years 1–10 + discounted terminal value + cash + joint ventures − debt − minority shareholders.",
      f"In 10,000 simulations value beats price {pc(MC['GPL']['A']['prob_above_price'],0)} of the time for Godrej, almost never for the others; with the lower industry beta {rs(vB['DLF'])}, {rs(vB['GPL'])}, {rs(vB['PML'])}."],
     ["The bridge turns the value of the operating business into value per share. We add the present value of the ten forecast years and the terminal value. "
      "Then we add things the operating forecast does not include: cash and liquid investments, and joint ventures (for DLF, its two-thirds of DCCDL, valued separately by capitalising its share of DCCDL's profit). "
      "We subtract debt, because lenders are paid first, and the share of value that belongs to minority shareholders (for Phoenix, partners such as CPPIB and GIC own parts of its mall companies; about 21% of profit belongs to them). "
      "Dividing by the number of shares gives value per share.",
      "Reverse DCF. Instead of stopping at 'the shares look expensive', we asked what the price assumes. Holding all our other assumptions, we searched for the stable growth rate that makes our value equal the price. "
-     "The answer, 9–12% for ever, is about the speed of India's whole economy in nominal terms. That is the central finding.",
+     "We solved for one number only, long-run growth; everything else (forecast years, margins, discount rates) stayed as in our base case. The answer, roughly 9–12% for ever, is about the speed of India's whole economy in rupee terms. That is the central finding, and it is conditional on our other assumptions.",
      "Monte Carlo simulation. We let growth, margin, sales-to-capital, the discount rates and stable growth vary at random within sensible ranges, 10,000 times, and counted how often value exceeds price."],
     qa=[("How did you discount each year?", "Each year's free cash flow is divided by the product of (1 + that year's WACC) for every year up to it, using mid-year timing because cash arrives through the year. WACC is the company's rate for years 1–5 and moves in equal steps to the stable rate by year 10. Part 4 shows every number."),
         ("Why add the joint venture separately?", "Its profit is not in our operating profit (we removed it in the recast), so its value must be added once, at the end.")])
 
-slide_block(16, "Step 5: peers and the brokers' method agree on the ranking, not the level",
+slide_block(18, "Step 5: compared with other sectors, real estate is priced high for returns below its cost of capital",
+    ["Chart: each of 55 Indian sectors (Damodaran, January 2026, 15 or more firms) plotted by P/E (up) against return on capital minus cost of capital (right). Real-estate sectors in red; DLF, Godrej and Phoenix as diamonds; dashed line = whole-market P/E of 27.",
+     "Found: real-estate developers trade at about 75 times earnings, nearly three times the market, while earning 6.7% on capital against a 11.2% cost of capital. Sectors that earn well above their cost of capital, such as computer services (25x), hospitals (39x) and household products (51x), trade at lower multiples than real-estate developers. DLF (39x) and Phoenix (57x) follow the same pattern; Godrej (26x) is close to the market multiple.",
+     "Means: investors pay a growth premium for real estate that today's returns do not support, the same conclusion as the reverse DCF on the previous slide."],
+    ["Why this comparison: the DCF says the prices need very high growth. A professor can fairly ask whether that is special to real estate or true of all Indian shares. If every sector looked like this, our result would just say Indian shares are expensive. They do not: real estate stands out.",
+     "How to read it: a sector that earns more than its cost of capital creates value with every rupee it invests, so investors rationally pay a high P/E for it (computer services, household products). A sector that earns less destroys value as it grows, so a high P/E only makes sense if returns are expected to rise.",
+     "Caveats: Damodaran's figures are aggregates (total market value ÷ total profit), so a few large firms dominate; real-estate profit is depressed by completion accounting, which inflates its P/E. That is exactly why we rely on the DCF and use this chart only as context."],
+    qa=[("Isn't real-estate P/E high just because of completion accounting?", "Partly, which is why we do not value on P/E. But the return on capital is also below the cost of capital, and that measure is less affected by timing over several years. Both point the same way."),
+        ("Where is the data from?", "Damodaran Online, India industry datasets for January 2026: P/E (aggregate market cap ÷ net income), return on capital, and cost of capital in rupees.")])
+
+slide_block(19, "Step 5: cross-checks — Godrej looks strongest on every method",
     ["Chart: each method's value as a percentage of the share price (100 = price): DCF base, DCF with industry beta, value at peer-median P/E, brokers' asset-based method, broker targets.",
      f"Found: Godrej just below the peer median P/E ({med[0]:.0f}x); Phoenix most expensive; DLF's identifiable assets worth {rs(NAV['dlf_nav_ps'])} a share, the rest of the price pays for land; brokers use lower discount rates and pay for land and growth.",
-     "Means: every method ranks the three the same way: Godrej, DLF, Phoenix."],
+     "Means: Godrej has the strongest relative valuation across the methods; DLF and Phoenix both come in below market in our DCFs. DLF and Phoenix reach their prices only on broker targets.",
+     "Tags: hypotheses 8 (Phoenix priced for growth, not its yield) and 9 (brokers reach the price only by paying for land and growth) supported."],
     ["Relative valuation followed the four steps we learned: choose comparable firms (10 listed developers), standardise (same year, same price date), look at the distribution (median and spread), and adjust for differences (we regressed price-to-book on return on equity). "
      "Value at peer-median P/E is the price × (peer median P/E ÷ the company's P/E).",
      "The brokers' net asset value method values DCCDL's offices on their rent using a 7.5% yield (the 'cap rate': value = rent-based profit ÷ yield), adds the profit from projects in the pipeline and the net cash, and subtracts debt. "
      "For DLF this gives about ₹312 a share; the remaining ₹380 of the price is what the market is paying for land with no project planned yet. For Godrej, brokers use 12 times the profit already embedded in sales.",
-     "The levels differ because brokers use lower required returns than our CAPM rates and give value to land and long-run growth. The ranking is the same across methods, which gives us confidence in the ranking even though the level is uncertain."])
+     "The levels differ because brokers use lower required returns than our CAPM rates and give value to land and long-run growth. "
+     "The order is not identical across methods: Phoenix edges DLF on the brokers' asset method (47% vs 45% of price) and on broker targets (112% vs 109%). What is consistent is that Godrej is highest on every method and that DLF and Phoenix fall short of their prices on everything except broker targets."])
 
-slide_block(17, "Step 6: shocks pass quickly; deal news moves prices, profit surprises barely do",
+slide_block(20, "Step 6: shocks pass quickly; deal news moves prices, profit surprises barely do",
     ["Chart: 3-day abnormal returns around 17 events (demonetisation, RERA, GST, IL&FS, COVID, REIT listings, rate decisions).",
      f"Found: shock falls were reversed within a year; asset sales to investors such as GIC added {pc(E['by_kind']['monetisation']['ann'])} on average; profit surprises explained almost nothing; failed developers lost {pc(-E['survivorship']['total']['failed'],0)} since 2008.",
      f"Means: delivery, not the cycle, is the lasting risk: a one-year delay costs DLF about ₹{DLY['mgmt_ps']:.0f} a share."],
@@ -764,7 +797,7 @@ slide_block(17, "Step 6: shocks pass quickly; deal news moves prices, profit sur
      "Survivorship: an index of today's listed developers looks great because the failures have dropped out. We built a basket of six developers that failed or stalled (such as Unitech and HDIL) and compared it with nine survivors.",
      "Cost of delay: if every cash flow arrives one year later, value falls by value × r ÷ (1 + r). For DLF's development business this is about ₹46 a share per year of delay."])
 
-slide_block(18, "What we concluded",
+slide_block(21, "What we concluded",
     ["Table: share price; DCF average of both beta versions (weight 50%); value at peer-median P/E (25%); brokers' asset-based method (25%); weighted fair value; upside or downside; our view.",
      f"Weighted fair value {rs(FV['DLF']['fv'])} / {rs(FV['GPL']['fv'])} / {rs(FV['PML']['fv'])}; upside {pc(FV['DLF']['up'],0)} / {pc(FV['GPL']['up'],0)} / {pc(FV['PML']['up'],0)}; view Reduce / Hold / Sell.",
      "Godrej: close to price, cheapest of the three; DLF: strong balance sheet but priced for decades of growth; Phoenix: excellent malls at a 3% yield, most expensive.",
@@ -773,19 +806,20 @@ slide_block(18, "What we concluded",
      "We gave a quarter each to peers and the brokers' method because they show what the market currently pays. "
      "Rating rule: Hold if fair value is within 15% of price, Reduce if 15–50% below, Sell if more than 50% below."])
 
-slide_block("19–20", "Our 12 hypotheses", ["Two tables with each hypothesis, how we tested it, the result and why. Part 5 explains each in full."],
+slide_block("22–23", "Our 12 hypotheses", ["Two tables with each hypothesis, how we tested it, the result and why. Part 5 explains each in full."],
     ["Writing hypotheses before modelling is how we kept ourselves honest. Ten were supported, one had weak support (interest rates) and one was rejected (shares following house prices)."])
 
-slide_block(21, "What could change our answer, and what we would watch",
+slide_block(24, "What could change our answer, and what we would watch",
     ["Limits: four years of statements; two reasonable betas four to five points apart; most value after year 10; land and malls at old cost; RBI raised rates to 5.50% in October 2026.",
      "Watch: Godrej's sales turning into cash; DLF's second-half launches; Phoenix's rent growth in new malls; any sale of DLF's office stake; rates and unsold homes."],
     ["We list limits because a valuation is a set of judgements. The biggest single judgement is the long-run growth rule; the second is which beta to use. We show both instead of hiding them."])
 
-slide_block("22–27", "Appendix (extra slides kept ready for questions)",
+slide_block("25–31", "Appendix (extra slides kept ready for questions)",
     ["Appendix 1: value per share for each company across stable cost of capital 9–12.6% and stable growth 5.5–8.5%.",
-     "Appendix 2: the 10,000 simulations. Appendix 3: the brokers' asset-based method step by step. Appendix 4: survivors vs failed developers; REIT yields vs bond yields. Appendix 5: housing industry numbers."],
+     "Appendix 2: the 10,000 simulations. Appendix 3: the brokers' asset-based method step by step. Appendix 4: survivors vs failed developers; REIT yields vs bond yields. Appendix 5: housing industry numbers. Appendix 6: beta of each of the 12 developers.",
+     "Blank cells ('—') in the sensitivity table are cases where the cost of capital is no more than one percentage point above growth, where the terminal-value formula stops being meaningful."],
     ["These are not part of the talk. They are there so that if the professor asks, for example, 'what if long-run growth were 7%?', we can show the answer immediately: "
-     "even at 8.5% growth and a 9% stable cost of capital, DLF and Phoenix stay below their prices."])
+     f"even at 8.5% growth and a 10% stable cost of capital, DLF (₹{imp['DLF']['terminal_grid']['0.1000']['0.085']:,.0f} vs ₹{price['DLF']:,.0f}) and Phoenix (₹{imp['PML']['terminal_grid']['0.1000']['0.085']:,.0f} vs ₹{price['PML']:,.0f}) stay below their prices."])
 
 # =====================================================================================================
 H1("Part 3. Every assumption in one place")
@@ -911,7 +945,7 @@ QA = [
     ("Why not use the textbook growth formula?", "Reinvestment rate × ROIC fails for developers: DLF's reinvestment rate is negative because customers fund its growth, and Godrej's ROIC is near zero. It works for Phoenix and gives about 6%."),
     ("How do you make sure growth is not free?", "Reinvestment each year = increase in revenue ÷ sales-to-capital, and in the stable phase reinvestment = growth ÷ return on new capital."),
     ("Why stable growth of 5.5%?", "Growth for ever cannot exceed the economy's; the risk-free rate is a practical cap taught in the course. Our risk-free rate is 5.51%."),
-    ("What happens to value if stable growth were higher?", "Value rises, but even at 8.5% and a 9% stable cost of capital, DLF and Phoenix stay below their prices (appendix table)."),
+    ("What happens to value if stable growth were higher?", f"Value rises, but even at 8.5% growth and a 10% stable cost of capital, DLF (₹{imp['DLF']['terminal_grid']['0.1000']['0.085']:,.0f}) and Phoenix (₹{imp['PML']['terminal_grid']['0.1000']['0.085']:,.0f}) stay below their prices (appendix table)."),
     ("Why does the terminal value dominate?", "These firms grow fast for ten years and the terminal value captures all years after that. That is why we show sensitivity to its two inputs."),
     ("What is mid-year discounting?", "Cash arrives through the year, not on the last day, so we discount each year's cash by half a year less."),
     ("Why does the discount rate change between year 5 and year 10?", "Risk falls as the firm matures; beta moves to 1, so WACC moves in equal steps from the company's current rate to the stable rate."),
